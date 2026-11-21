@@ -334,6 +334,109 @@ function PhotoGallery({ label, title, body, images }: { label?: string; title: s
 
 // ─── Image modal ───────────────────────────────────────────────────────────────
 
+function ImageCarousel({ label, title, body, images }: { label?: string; title: string; body: string; images: string[] }) {
+  const trackRef = useRef<HTMLDivElement>(null)
+  const [active, setActive] = useState(0)
+  const [modalSrc, setModalSrc] = useState<string | null>(null)
+
+  const goTo = (i: number) => {
+    const track = trackRef.current
+    if (!track) return
+    const idx = Math.max(0, Math.min(images.length - 1, i))
+    const slide = track.children[idx] as HTMLElement | undefined
+    if (slide) track.scrollTo({ left: slide.offsetLeft - track.offsetLeft, behavior: 'smooth' })
+  }
+
+  const onScroll = () => {
+    const track = trackRef.current
+    if (!track) return
+    const slides = Array.from(track.children) as HTMLElement[]
+    let best = 0
+    let bestDist = Infinity
+    slides.forEach((el, i) => {
+      const dist = Math.abs(el.offsetLeft - track.offsetLeft - track.scrollLeft)
+      if (dist < bestDist) { bestDist = dist; best = i }
+    })
+    setActive(best)
+  }
+
+  return (
+    <div className="grid gap-8">
+      <div className="grid gap-4">
+        {label && (
+          <p className="text-[10px] font-medium uppercase tracking-[0.28em] text-zinc-500" style={{ fontFamily: "'Jost', 'Inter', sans-serif" }}>
+            {label}
+          </p>
+        )}
+        <h2 className="text-[clamp(26px,3vw,40px)] font-bold tracking-tight text-zinc-900" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>
+          {title}
+        </h2>
+        {body && <BodyText text={body} />}
+      </div>
+
+      <div className="relative">
+        <div
+          ref={trackRef}
+          onScroll={onScroll}
+          className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {images.map((src, i) => (
+            <button
+              key={src}
+              onClick={() => setModalSrc(src)}
+              className="w-[85%] shrink-0 snap-start overflow-hidden rounded-xl border border-zinc-200 bg-white sm:w-[70%] focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900"
+            >
+              <img src={src} alt={`${title} ${i + 1}`} loading="lazy" className="h-auto w-full object-contain" />
+            </button>
+          ))}
+        </div>
+
+        {images.length > 1 && (
+          <>
+            <button
+              aria-label="Previous slide"
+              onClick={() => goTo(active - 1)}
+              disabled={active === 0}
+              className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-2 text-zinc-900 shadow-md transition hover:bg-white disabled:opacity-0"
+            >
+              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+              </svg>
+            </button>
+            <button
+              aria-label="Next slide"
+              onClick={() => goTo(active + 1)}
+              disabled={active === images.length - 1}
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-2 text-zinc-900 shadow-md transition hover:bg-white disabled:opacity-0"
+            >
+              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </>
+        )}
+      </div>
+
+      {images.length > 1 && (
+        <div className="flex justify-center gap-1.5">
+          {images.map((_, i) => (
+            <button
+              key={i}
+              aria-label={`Go to slide ${i + 1}`}
+              onClick={() => goTo(i)}
+              className={`h-1.5 rounded-full transition-all ${i === active ? 'w-5 bg-zinc-900' : 'w-1.5 bg-zinc-300'}`}
+            />
+          ))}
+        </div>
+      )}
+
+      <AnimatePresence>
+        {modalSrc && <ImageModal src={modalSrc} alt={title} onClose={() => setModalSrc(null)} />}
+      </AnimatePresence>
+    </div>
+  )
+}
+
 function ImageModal({ src, alt, onClose }: { src: string; alt: string; onClose: () => void }) {
   return (
     <motion.div
@@ -967,7 +1070,9 @@ export default function CaseStudy() {
                 transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
                 className="border-t border-zinc-200 py-14 first:border-t-0 first:pt-0"
               >
-                {s.layout === 'gallery' && s.images && s.images.length > 0 ? (
+                {s.layout === 'carousel' && s.images && s.images.length > 0 ? (
+                  <ImageCarousel label={s.label} title={s.title} body={s.body} images={s.images} />
+                ) : s.layout === 'gallery' && s.images && s.images.length > 0 ? (
                   <PhotoGallery label={s.label} title={s.title} body={s.body} images={s.images} />
                 ) : s.layout === 'tabs' && s.tabs ? (
                   <TabsShowcase label={s.label} title={s.title} body={s.body} tabs={s.tabs} />

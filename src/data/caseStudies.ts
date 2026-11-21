@@ -16,7 +16,7 @@ export type CaseStudySection = {
   // 'tabs'         : centered header + tab row, each tab has left text + right image/video
   // 'feature-grid' : 2-column card grid, each card has optional screenshot + icon/title/body
   // 'split'        : two-column — text/bullet-sections on one side, image on the other
-  layout?: 'tabs' | 'feature-grid' | 'split' | 'gallery'
+  layout?: 'tabs' | 'feature-grid' | 'split' | 'gallery' | 'carousel'
   secondImage?: string   // when set alongside image, the two render side-by-side
 
   // layout: 'tabs'
@@ -1054,8 +1054,8 @@ export const caseStudies: CaseStudy[] = [
       {
         label: 'Process',
         title: 'User Journey — Part 2',
-        body: 'Revised the user journey after the design sprint reflections — incorporating what we learned about how reviewers actually want to navigate clusters, drill in, and act on patterns they discover.',
-        layout: 'gallery',
+        body: 'Revised the user journey after the design sprint reflections.',
+        layout: 'carousel',
         images: [
           '/case-studies/topic-clustering/025-user-journey-analytics-topic-clusters-page-1.jpg',
           '/case-studies/topic-clustering/026-user-journey-analytics-topic-clusters-page-2.jpg',
