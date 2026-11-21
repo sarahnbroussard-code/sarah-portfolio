@@ -6,6 +6,7 @@ export type CaseStudySection = {
   caption?: string
   stats?: { value: string; label: string }[]
   embedUrl?: string
+  embedAspect?: string   // video width/height, e.g. '16/9' (default) or '240/344' for portrait
   images?: string[]
   gifs?: string[]
   features?: { title: string; body?: string; video?: string; emoji?: string }[]
@@ -16,7 +17,26 @@ export type CaseStudySection = {
   // 'tabs'         : centered header + tab row, each tab has left text + right image/video
   // 'feature-grid' : 2-column card grid, each card has optional screenshot + icon/title/body
   // 'split'        : two-column — text/bullet-sections on one side, image on the other
-  layout?: 'tabs' | 'feature-grid' | 'split' | 'gallery' | 'carousel'
+  // 'journey'      : persona card + staged journey map with sketches and outcome chips
+  // 'diagrams'     : version selector cards + one diagram at a time with its scenario, steps and chips
+  layout?: 'tabs' | 'feature-grid' | 'split' | 'gallery' | 'carousel' | 'journey' | 'diagrams'
+
+  // layout: 'diagrams'
+  questions?: { audience: string; text: string }[]   // framing questions shown above the selector cards
+  diagrams?: {
+    tag: string
+    title: string
+    summary: string
+    actor: string
+    scenario: string
+    image?: string                                  // single diagram, or…
+    screens?: { src: string; caption: string }[]     // several screens with a thumbnail strip
+    stepsLabel?: string                             // defaults to 'Key steps'
+    steps: string[]
+    chipsLabel: string
+    chips: string[]
+    chipTone?: 'warn' | 'good' | 'neutral'          // defaults to 'good'
+  }[]
   secondImage?: string   // when set alongside image, the two render side-by-side
 
   // layout: 'tabs'
@@ -43,6 +63,18 @@ export type CaseStudySection = {
   // layout: 'split'
   imagePosition?: 'left' | 'right'   // defaults to 'right'
   bulletSections?: { title: string; body: string }[]
+
+  // layout: 'journey'
+  persona?: { name: string; role: string; context: string; scenario?: string; goals: string[] }
+  journey?: {
+    title: string
+    body: string
+    image?: string
+    handoff?: { from: string; to: string }
+    outcomes?: { kind: 'folder' | 'rename' | 'tag' | 'hot' | 'done'; label: string }[]
+  }[]
+  journeyOutcome?: string
+  sourceDoc?: { label: string; pages: string[] }
 }
 
 export type CaseStudy = {
@@ -577,6 +609,8 @@ export const caseStudies: CaseStudy[] = [
         title: 'Prototype of Northstar',
         body: 'Interactive prototype built to test the north star concept with real users — validating whether VTO could deliver the personalization and social experience the brand wanted.',
         gifs: ['/VTO_1.gif', '/VTO_2.gif'],
+        embedUrl: 'https://player.vimeo.com/video/421272357?badge=0&autopause=0',
+        embedAspect: '240/344',
       },
     ],
   },
@@ -818,58 +852,153 @@ export const caseStudies: CaseStudy[] = [
     year: '2019',
     role: 'Senior Product Designer',
     company: 'DISCO',
-    heroImage: 'https://images.squarespace-cdn.com/content/v1/5914b0b5ebbd1a1ee79dbf3e/1568840205582-8NO8R1EAD9LXMFJFT3II/1.png?format=1000w',
+    heroImage: '/case-studies/documentation/000-hero.png',
     sections: [
+      {
+        label: 'Final Product',
+        title: 'Final product',
+        body: '',
+        embedUrl: 'https://player.vimeo.com/video/360903304?h=5b7648c24b&badge=0&autopause=0',
+        embedAspect: '426/142',
+      },
       {
         label: 'Process',
         title: 'Documenting current state and future state',
-        body: 'Documenting the current manual process using a system diagram. Creating an optimal proposal for the administrator and the user.\n\nThree system diagram versions were developed and reviewed with stakeholders:\n• LF current flow — documenting the as-is manual process\n• LF future flow v2 — first proposed optimized path\n• LF future flow v3 — refined final proposal after stakeholder alignment',
-        images: [
-          '/case-studies/documentation/003-lf-current-flow.png',
-          '/case-studies/documentation/004-lf-future-flow-v2-wimages.png',
-          '/case-studies/documentation/005-lf-future-flow-v3.png',
+        body: 'Documenting the current manual process using a system diagram, then creating an optimal proposal for the administrator and the user. Three system diagram versions were developed and reviewed with stakeholders.',
+        layout: 'diagrams',
+        diagrams: [
+          {
+            tag: 'Current state',
+            title: 'LF current flow',
+            summary: 'Documenting the as-is manual process',
+            actor: 'Data Ops (internal team)',
+            scenario: 'A client sends a load file over FTP. Data Ops moves it through a chain of internal tools by hand before anything reaches DISCO.',
+            image: '/case-studies/documentation/003-lf-current-flow.png',
+            steps: [
+              'Copies volume paths into the internal ingest report creator',
+              'Checks the volume folder and sends errors back to the client to fix',
+              'Opens a Zendesk ticket and fills out a 3-tab QC spreadsheet',
+              'Uploads through RealTime DataXO, then into DISCO Matters',
+              'Hand-edits .opt and .dat files with search-and-replace when errors appear',
+            ],
+            chipsLabel: 'Tools touched',
+            chips: ['Ingest report creator', 'Volume folder', 'Zendesk', 'QC spreadsheet', 'RealTime DataXO', 'DISCO Matters upload'],
+            chipTone: 'warn',
+          },
+          {
+            tag: 'Proposal · v2',
+            title: 'LF future flow v2',
+            summary: 'First proposed optimized path',
+            actor: 'User (self-service)',
+            scenario: 'The user uploads their own load file in DISCO. The product validates and maps it, taking Data Ops out of the loop.',
+            image: '/case-studies/documentation/004-lf-future-flow-v2-wimages.png',
+            steps: [
+              'Offers a saved template when the load file looks familiar',
+              'Validates the load file and blocks mapping until it passes',
+              'Checks 3 error types: structure, field data types, and referential integrity',
+              'Shows failing rows alongside the specific structure errors',
+              'Confirms field mapping against DISCO fields',
+            ],
+            chipsLabel: 'What changed',
+            chips: ['Self-service upload', 'Template reuse', 'Automatic validation'],
+          },
+          {
+            tag: 'Final · v3',
+            title: 'LF future flow v3',
+            summary: 'Refined final proposal after stakeholder alignment',
+            actor: 'User (self-service)',
+            scenario: 'Stakeholder feedback simplified the flow into a step-by-step wizard with clear checkpoints and a recovery path when a load file fails.',
+            image: '/case-studies/documentation/005-lf-future-flow-v3.png',
+            steps: [
+              'Name, description, and alert preferences, remembered from last time',
+              'Choose files — the opt file is auto-selected, with warnings for unusual picks',
+              'Validation fails fast; the user fixes the load file outside DISCO and re-uploads',
+              'Pick a named template, with warnings for fields missing from the load file',
+              'On-demand mapping validation flags type mismatches, then ingest options and summary',
+            ],
+            chipsLabel: 'What changed',
+            chips: ['Remembered preferences', 'Clear recovery path', 'Type-aware mapping warnings'],
+          },
         ],
       },
       {
-        label: 'Alignment',
+        label: 'Alignment · UI Experience',
         title: 'Detailed card states',
-        body: 'After getting approval for the optimal user journey, I documented each card state in detail. The system diagram answered critical questions that could not be resolved through wireframes alone:\n\n• What does the admin see on the back end?\n• What does the user see and how do we communicate the remediation process of their files?',
-      },
-      {
-        label: 'UI Experience',
-        title: 'UI Experience',
-        body: 'Three distinct ingest scenarios were designed and documented, each with its own edge cases and state management requirements.',
-        features: [
-          {
-            title: 'Native Ingest with Remediation',
-            body: 'The full self-service flow — upload, automatic error detection, and in-product remediation without support intervention. Three UI screens covering the upload, error, and remediation states.',
-          },
-          {
-            title: 'Native Ingest without Remediation',
-            body: 'Simplified upload path for clean data sets — streamlined to remove unnecessary remediation steps and surface success states clearly.',
-          },
-          {
-            title: 'Load File without Remediation',
-            body: 'The load file upload path for structured data — handling the specific metadata and column-mapping requirements of load file formats.',
-          },
+        body: 'After getting approval for the optimal user journey, I documented each card state in detail across three ingest scenarios, each with its own edge cases and state management requirements. The system diagram answered two questions that wireframes alone couldn\'t:',
+        questions: [
+          { audience: 'Admin', text: 'What does the admin see on the back end?' },
+          { audience: 'User', text: 'What does the user see, and how do we communicate the remediation of their files?' },
         ],
-      },
-      {
-        layout: 'gallery',
-        label: 'UI Experience',
-        title: 'Ingest screens',
-        body: '',
-        images: [
-          '/case-studies/documentation/006-native-flow-yes-disco-remediation-2x.png',
-          '/case-studies/documentation/007-ingestdonenon-disco-people-2x.png',
-          '/case-studies/documentation/008-ingestdoneremediation-2x.png',
-          '/case-studies/documentation/009-native-flow-no-disco-remediation-2x.png',
-          '/case-studies/documentation/010-currentview-noremediation-2x.png',
-          '/case-studies/documentation/011-ingestdonenoremediation-2x.png',
-          '/case-studies/documentation/012-screen-shot-2019-09-18-at-3-46-52-pm.png',
-          '/case-studies/documentation/013-screen-shot-2019-09-18-at-3-47-15-pm.png',
-          '/case-studies/documentation/014-load-file-remediation-child-2x.png',
-          '/case-studies/documentation/015-load-file-remediation-parent-2x.png',
+        layout: 'diagrams',
+        diagrams: [
+          {
+            tag: 'Native files',
+            title: 'Native ingest with remediation',
+            summary: 'Files that need special handling are fixed by DISCO Data Ops',
+            actor: 'User + DISCO Data Ops',
+            scenario: 'A user uploads native files. Anything that needs special handling is routed to DISCO Data Ops, who remediate it behind the scenes while the user follows progress on a single card.',
+            screens: [
+              { src: '/case-studies/documentation/006-native-flow-yes-disco-remediation-2x.png', caption: 'User and Data Ops card states' },
+              { src: '/case-studies/documentation/007-ingestdonenon-disco-people-2x.png', caption: 'Email to an included teammate' },
+              { src: '/case-studies/documentation/008-ingestdoneremediation-2x.png', caption: 'Email to the person who ran the ingest' },
+            ],
+            stepsLabel: 'What the screens show',
+            steps: [
+              'New ingest → Native files starts a progress card: transfer, unpack, create documents, build relationships, Data Ops QC',
+              'The card tells the user when files needing special handling have gone to Data Ops',
+              'Data Ops see the same card with admin actions: mark as complete, ingest and exception reports',
+              'After QC, the user can open the new documents straight from the card',
+              'Completion emails report how many documents were routed to Data Ops',
+            ],
+            chipsLabel: 'States covered',
+            chips: ['In progress', 'Data Ops QC', 'Complete', 'Email notifications'],
+            chipTone: 'neutral',
+          },
+          {
+            tag: 'Native files',
+            title: 'Native ingest without remediation',
+            summary: 'The user handles their own exceptions, so the flow is shorter',
+            actor: 'User',
+            scenario: 'The user chooses to handle exceptions themselves ("I got this"). With no Data Ops QC stage, the ingest finishes sooner and the card goes straight to complete.',
+            screens: [
+              { src: '/case-studies/documentation/009-native-flow-no-disco-remediation-2x.png', caption: 'Card states without Data Ops QC' },
+              { src: '/case-studies/documentation/010-currentview-noremediation-2x.png', caption: 'Ingest details' },
+              { src: '/case-studies/documentation/011-ingestdonenoremediation-2x.png', caption: 'Completion email' },
+            ],
+            stepsLabel: 'What the screens show',
+            steps: [
+              'A four-stage progress card, with no Data Ops QC stage',
+              'The card confirms "Your ingest is complete" and links to the new documents',
+              'Ingest details record every setting, including exception handling: "I got this"',
+              'The completion email links straight to the ingest',
+            ],
+            chipsLabel: 'States covered',
+            chips: ['In progress', 'Complete', 'Ingest details', 'Email notification'],
+            chipTone: 'neutral',
+          },
+          {
+            tag: 'Load file',
+            title: 'Load file without remediation',
+            summary: 'Data Ops split the load file into linked supporting ingests',
+            actor: 'User + DISCO Data Ops',
+            scenario: 'A user uploads a load file. It waits in the Data Ops queue while Data Ops create supporting child ingests and link them back to the original.',
+            screens: [
+              { src: '/case-studies/documentation/012-screen-shot-2019-09-18-at-3-46-52-pm.png', caption: 'Transfer and Data Ops server view' },
+              { src: '/case-studies/documentation/013-screen-shot-2019-09-18-at-3-47-15-pm.png', caption: 'Child ingests, completion and delete' },
+              { src: '/case-studies/documentation/014-load-file-remediation-child-2x.png', caption: 'Parent ingest details' },
+            ],
+            stepsLabel: 'What the screens show',
+            steps: [
+              'The load file transfers, then waits in the Data Ops queue',
+              'Data Ops create child ingests (WH001_1, WH001_2) and link them to the parent',
+              'The parent holds at 90% until every child ingest finishes',
+              'Data Ops mark the parent complete, which notifies everyone on the ingest',
+              'Details link parent and children both ways; deleting a parent warns that its children go too',
+            ],
+            chipsLabel: 'States covered',
+            chips: ['Data Ops queue', 'Parent and child ingests', 'Mark as complete', 'Delete warnings'],
+            chipTone: 'neutral',
+          },
         ],
       },
     ],
@@ -884,7 +1013,7 @@ export const caseStudies: CaseStudy[] = [
     year: '2019',
     role: 'Senior Product Designer',
     company: 'DISCO',
-    heroImage: 'https://images.squarespace-cdn.com/content/v1/5914b0b5ebbd1a1ee79dbf3e/1567646420292-PWC587Y3ZCU4CD914ENG/modelsharing_hero.png?format=1000w',
+    heroImage: '/case-studies/crossmatter-ai-models/000-hero.png',
     sections: [
       {
         title: 'Cross-Matter AI Models',
@@ -958,6 +1087,13 @@ export const caseStudies: CaseStudy[] = [
       {
         label: 'Design',
         title: 'Mocks, test, improve',
+        body: 'After several iterations with the team, I built out a rich interactive prototype. We presented this prototype during a product advisory council meeting in Chicago. We had various users interact with the prototype and received great feedback. I built in a lot of that feedback, and we MVP\'d future enhancements that were noted during these mini demos.',
+        embedUrl: 'https://player.vimeo.com/video/357951522?badge=0&autopause=0',
+      },
+      {
+        layout: 'gallery',
+        label: 'Design',
+        title: 'Iterations',
         body: '',
         images: [
           '/case-studies/crossmatter-ai-models/032-2-1.png',
@@ -996,7 +1132,7 @@ export const caseStudies: CaseStudy[] = [
     year: '2019',
     role: 'Senior Product Designer',
     company: 'DISCO',
-    heroImage: 'https://images.squarespace-cdn.com/content/v1/5914b0b5ebbd1a1ee79dbf3e/1567646464408-NF0WV1O3EEKP0IUJ3FOS/topic_clustering_hero.png?format=1000w',
+    heroImage: '/case-studies/topic-clustering/000-hero.png',
     sections: [
       {
         title: 'Topic Clustering',
@@ -1007,22 +1143,64 @@ export const caseStudies: CaseStudy[] = [
         label: 'Process',
         title: 'User Journey — Part 1',
         body: 'Created stories and flows to represent different use cases, and mapped out the customer journey. The initial journey mapping covered the full spectrum of reviewer workflows — from first exposure to topic clusters through investigation and document selection.',
-        layout: 'gallery',
-        images: [
-          '/case-studies/topic-clustering/002-tc4-page-01.jpg',
-          '/case-studies/topic-clustering/003-tc4-page-02.jpg',
-          '/case-studies/topic-clustering/004-tc4-page-03.jpg',
-          '/case-studies/topic-clustering/005-tc4-page-04.jpg',
-          '/case-studies/topic-clustering/006-tc4-page-05.jpg',
-          '/case-studies/topic-clustering/007-tc4-page-06.jpg',
-          '/case-studies/topic-clustering/008-tc4-page-07.jpg',
-          '/case-studies/topic-clustering/009-tc4-page-08.jpg',
-          '/case-studies/topic-clustering/010-tc4-page-09.jpg',
-          '/case-studies/topic-clustering/011-tc4-page-10.jpg',
-          '/case-studies/topic-clustering/012-tc4-page-11.jpg',
-          '/case-studies/topic-clustering/013-tc4-page-12.jpg',
-          '/case-studies/topic-clustering/014-tc4-page-13.jpg',
+        layout: 'journey',
+        persona: {
+          name: 'Bob',
+          role: 'Staff attorney',
+          scenario: 'Use case: early case assessment',
+          context: '800,000 documents ingested for a contract dispute over the sale and transfer of intellectual property.',
+          goals: [
+            'Estimate the extent and cost of review',
+            'Find "hot" documents for targeted review',
+            'Spot documents that are missing',
+            'Shape the linear review strategy',
+          ],
+        },
+        journey: [
+          {
+            title: 'Orient',
+            body: 'Starts from a map of the whole matter. AI groups every document into topic clusters; hovering reveals key terms and snippets, so Bob picks the largest contract cluster to start.',
+            image: '/case-studies/topic-clustering/journey-orient-map.jpg',
+          },
+          {
+            title: 'Investigate',
+            body: 'Opens the cluster\'s terms, snippets, and metadata. He renames it to remember it, then drills into a mixed-language cluster to split German contracts from English ones.',
+            image: '/case-studies/topic-clustering/journey-investigate-panel.jpg',
+            outcomes: [
+              { kind: 'rename', label: 'Elizabeth Contracts' },
+              { kind: 'folder', label: 'German Contracts' },
+            ],
+          },
+          {
+            title: 'Organize',
+            body: 'Pulls Raymond\'s documents closer on the map, sizes clusters by search-term hits, mass-tags junk, and flags hot documents — spotting a gap in Elizabeth\'s files along the way.',
+            image: '/case-studies/topic-clustering/journey-organize-custodian.jpg',
+            outcomes: [
+              { kind: 'folder', label: 'French Privilege' },
+              { kind: 'tag', label: 'junk' },
+              { kind: 'hot', label: 'hot' },
+            ],
+          },
+          {
+            title: 'Hand off',
+            body: 'Passes the curated folders to Casey, the associate attorney, so targeted review starts focused and privileged material stays out of her searches.',
+            handoff: { from: 'Bob', to: 'Casey' },
+            outcomes: [{ kind: 'done', label: 'Ready for targeted review' }],
+          },
         ],
+        journeyOutcome: 'Bob leaves with a feel for how many documents are responsive, a cost and time estimate for review, and a known gap to close with a custodian.',
+        sourceDoc: {
+          label: 'View the original scenario doc',
+          pages: [
+            '/case-studies/topic-clustering/002-tc4-page-01.jpg',
+            '/case-studies/topic-clustering/003-tc4-page-02.jpg',
+            '/case-studies/topic-clustering/004-tc4-page-03.jpg',
+            '/case-studies/topic-clustering/005-tc4-page-04.jpg',
+            '/case-studies/topic-clustering/006-tc4-page-05.jpg',
+            '/case-studies/topic-clustering/007-tc4-page-06.jpg',
+            '/case-studies/topic-clustering/008-tc4-page-07.jpg',
+          ],
+        },
       },
       {
         label: 'Research',
@@ -1034,6 +1212,7 @@ export const caseStudies: CaseStudy[] = [
         label: 'Research',
         title: 'Highlight Reel',
         body: 'Created a highlight reel to share our findings with the team — distilling hours of interview footage into the key moments that would shape the design direction. Highlight cuts were presented to stakeholders to build alignment around the opportunity.',
+        embedUrl: 'https://player.vimeo.com/video/357955133?h=34146eb20d',
       },
       {
         label: 'Ideation',
@@ -1071,6 +1250,7 @@ export const caseStudies: CaseStudy[] = [
         label: 'Prototype',
         title: 'Prototype & Advisory Council',
         body: 'Put those ideas into motion and presented during the Product Advisory Council conference. Feedback is currently being integrated into future MVP concepts.\n\nI\'m working with the AI lab on what ad hoc, user-driven reclustering would look like — enabling reviewers to reshape the cluster map on the fly based on their evolving understanding of the case. More to come!',
+        embedUrl: 'https://player.vimeo.com/video/357956484?h=56f43223d3',
       },
     ],
   },

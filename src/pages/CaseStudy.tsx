@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState, useMemo } from 'react'
+import { useEffect, useId, useRef, useState, useMemo } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { caseStudies } from '../data/caseStudies'
+import { caseStudies, type CaseStudySection } from '../data/caseStudies'
 import {
   motion,
   AnimatePresence,
@@ -219,19 +219,93 @@ function TabsShowcase({
 
 // ─── Photo gallery with lightbox ──────────────────────────────────────────────
 
-function PhotoGallery({ label, title, body, images }: { label?: string; title: string; body: string; images: string[] }) {
-  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null)
-
+function Lightbox({ images, title, index, onChange }: {
+  images: string[]
+  title: string
+  index: number | null
+  onChange: (i: number | null) => void
+}) {
   useEffect(() => {
-    if (lightboxIdx === null) return
+    if (index === null) return
     const handler = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setLightboxIdx(null)
-      if (e.key === 'ArrowRight') setLightboxIdx(i => i === null ? null : (i + 1) % images.length)
-      if (e.key === 'ArrowLeft') setLightboxIdx(i => i === null ? null : (i - 1 + images.length) % images.length)
+      if (e.key === 'Escape') onChange(null)
+      if (e.key === 'ArrowRight') onChange((index + 1) % images.length)
+      if (e.key === 'ArrowLeft') onChange((index - 1 + images.length) % images.length)
     }
     window.addEventListener('keydown', handler)
     return () => window.removeEventListener('keydown', handler)
-  }, [lightboxIdx, images.length])
+  }, [index, images.length, onChange])
+
+  return (
+    <AnimatePresence>
+      {index !== null && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={() => onChange(null)}
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-4"
+        >
+          <motion.img
+            key={index}
+            initial={{ scale: 0.92, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0.92, opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            src={images[index]}
+            alt={`${title} ${index + 1}`}
+            className="max-h-[88vh] max-w-[88vw] object-contain"
+            onClick={(e) => e.stopPropagation()}
+          />
+          <button
+            aria-label="Close"
+            onClick={() => onChange(null)}
+            className="absolute top-4 right-4 rounded-full bg-white/10 p-2 text-white transition hover:bg-white/20"
+          >
+            <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+          {images.length > 1 && (
+            <>
+              <button
+                aria-label="Previous image"
+                onClick={(e) => { e.stopPropagation(); onChange((index - 1 + images.length) % images.length) }}
+                className="absolute left-4 top-1/2 -translate-y-1/2 rounded-full bg-white/10 p-3 text-white transition hover:bg-white/20"
+              >
+                <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                </svg>
+              </button>
+              <button
+                aria-label="Next image"
+                onClick={(e) => { e.stopPropagation(); onChange((index + 1) % images.length) }}
+                className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full bg-white/10 p-3 text-white transition hover:bg-white/20"
+              >
+                <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+              <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-1.5">
+                {images.map((_, i) => (
+                  <button
+                    key={i}
+                    aria-label={`Go to image ${i + 1}`}
+                    onClick={(e) => { e.stopPropagation(); onChange(i) }}
+                    className={`h-1.5 rounded-full transition-all ${i === index ? 'w-5 bg-white' : 'w-1.5 bg-white/40'}`}
+                  />
+                ))}
+              </div>
+            </>
+          )}
+        </motion.div>
+      )}
+    </AnimatePresence>
+  )
+}
+
+function PhotoGallery({ label, title, body, images }: { label?: string; title: string; body: string; images: string[] }) {
+  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null)
 
   return (
     <div className="grid gap-8">
@@ -268,65 +342,393 @@ function PhotoGallery({ label, title, body, images }: { label?: string; title: s
         ))}
       </div>
 
-      <AnimatePresence>
-        {lightboxIdx !== null && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setLightboxIdx(null)}
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-4"
-          >
-            <motion.img
-              key={lightboxIdx}
-              initial={{ scale: 0.92, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.92, opacity: 0 }}
-              transition={{ duration: 0.25 }}
-              src={images[lightboxIdx]}
-              alt={`${title} ${lightboxIdx + 1}`}
-              className="max-h-[88vh] max-w-[88vw] object-contain"
-              onClick={(e) => e.stopPropagation()}
-            />
-            <button
-              onClick={() => setLightboxIdx(null)}
-              className="absolute top-4 right-4 rounded-full bg-white/10 p-2 text-white transition hover:bg-white/20"
+      <Lightbox images={images} title={title} index={lightboxIdx} onChange={setLightboxIdx} />
+    </div>
+  )
+}
+
+// ─── Journey map (persona + staged workflow) ──────────────────────────────────
+
+type JourneyOutcomeKind = 'folder' | 'rename' | 'tag' | 'hot' | 'done'
+
+const OUTCOME_ICON_PATHS: Record<JourneyOutcomeKind, string> = {
+  folder: 'M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z',
+  rename: 'M4 20h4L18.5 9.5a2.1 2.1 0 00-3-3L5 17v3zM13.5 7.5l3 3',
+  tag: 'M7 7h.01M3 11V5a2 2 0 012-2h6l10 10-8 8L3 11z',
+  hot: 'M12 3c1 3 4 5 4 9a4 4 0 01-8 0c0-2 1-3 1-3 0 2 1 3 2 3 0-3-1-6 1-9z',
+  done: 'M5 12l5 5L20 7',
+}
+
+function OutcomeChip({ kind, label }: { kind: JourneyOutcomeKind; label: string }) {
+  const done = kind === 'done'
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[12px] font-medium ${
+        done ? 'bg-emerald-50 text-emerald-800' : 'bg-violet-50 text-violet-800'
+      }`}
+    >
+      <svg className="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+        <path strokeLinecap="round" strokeLinejoin="round" d={OUTCOME_ICON_PATHS[kind]} />
+      </svg>
+      {label}
+    </span>
+  )
+}
+
+function JourneyMap({ section }: { section: CaseStudySection }) {
+  const { label, title, body, persona, journey = [], journeyOutcome, sourceDoc } = section
+  const sketches = journey.filter(s => s.image).map(s => s.image as string)
+  const [sketchIdx, setSketchIdx] = useState<number | null>(null)
+  const [docIdx, setDocIdx] = useState<number | null>(null)
+
+  return (
+    <div className="grid gap-10">
+      <div className="grid gap-4">
+        {label && (
+          <p className="text-[10px] font-medium uppercase tracking-[0.28em] text-zinc-500" style={{ fontFamily: "'Jost', 'Inter', sans-serif" }}>
+            {label}
+          </p>
+        )}
+        <h2 className="text-[clamp(26px,3vw,40px)] font-bold tracking-tight text-zinc-900" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>
+          {title}
+        </h2>
+        {body && <BodyText text={body} />}
+      </div>
+
+      {persona && (
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-8% 0px' }}
+          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+          className="grid gap-5 rounded-2xl border border-zinc-200 bg-white p-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] sm:gap-8 sm:p-8"
+        >
+          <div className="flex items-start gap-4">
+            <div
+              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-violet-100 text-lg font-semibold text-violet-800"
+              aria-hidden="true"
             >
-              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              {persona.name.charAt(0)}
+            </div>
+            <div className="grid gap-1">
+              {persona.scenario && (
+                <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-zinc-500" style={{ fontFamily: "'Jost', 'Inter', sans-serif" }}>
+                  {persona.scenario}
+                </p>
+              )}
+              <p className="text-[17px] font-semibold text-zinc-900">
+                {persona.name}, {persona.role.toLowerCase()}
+              </p>
+              <p className="text-[15px] leading-relaxed text-zinc-600">{persona.context}</p>
+            </div>
+          </div>
+          <div className="grid content-start gap-2">
+            <p className="text-[12px] font-medium text-zinc-500">Goals</p>
+            <ul className="flex flex-wrap gap-2">
+              {persona.goals.map(goal => (
+                <li key={goal} className="rounded-md bg-zinc-100 px-2.5 py-1.5 text-[13px] text-zinc-700">
+                  {goal}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </motion.div>
+      )}
+
+      <ol className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+        {journey.map((stage, i) => {
+          const isLast = i === journey.length - 1
+          const sketchPos = stage.image ? sketches.indexOf(stage.image) : -1
+          return (
+            <motion.li
+              key={stage.title}
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-8% 0px' }}
+              transition={{ duration: 0.5, delay: i * 0.08, ease: [0.16, 1, 0.3, 1] }}
+              className="grid min-w-0 content-start gap-3"
+            >
+              <div className="flex items-center gap-3">
+                <span
+                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold ${
+                    isLast ? 'bg-emerald-600 text-white' : 'bg-violet-600 text-white'
+                  }`}
+                >
+                  {i + 1}
+                </span>
+                <h3 className="text-[17px] font-semibold text-zinc-900">{stage.title}</h3>
+                {!isLast && <span className="hidden h-px flex-1 bg-zinc-200 lg:block" aria-hidden="true" />}
+              </div>
+
+              {stage.image ? (
+                <button
+                  onClick={() => setSketchIdx(sketchPos)}
+                  aria-label={`Enlarge ${stage.title} sketch`}
+                  className="aspect-[4/3] overflow-hidden rounded-xl border border-zinc-200 bg-white p-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900"
+                >
+                  <img
+                    src={stage.image}
+                    alt={`${stage.title} sketch`}
+                    loading="lazy"
+                    className="h-full w-full object-contain transition-transform duration-300 hover:scale-105"
+                  />
+                </button>
+              ) : stage.handoff ? (
+                <div className="flex aspect-[4/3] items-center justify-center gap-3 rounded-xl border border-zinc-200 bg-white" aria-hidden="true">
+                  <div className="grid justify-items-center gap-1.5">
+                    <span className="flex h-12 w-12 items-center justify-center rounded-full bg-violet-100 text-lg font-semibold text-violet-800">
+                      {stage.handoff.from.charAt(0)}
+                    </span>
+                    <span className="text-[12px] text-zinc-500">{stage.handoff.from}</span>
+                  </div>
+                  <svg className="mb-5 h-5 w-10 text-zinc-400" fill="none" viewBox="0 0 40 20" stroke="currentColor" strokeWidth={1.5}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M2 10h34M30 4l6 6-6 6" />
+                  </svg>
+                  <div className="grid justify-items-center gap-1.5">
+                    <span className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-lg font-semibold text-emerald-800">
+                      {stage.handoff.to.charAt(0)}
+                    </span>
+                    <span className="text-[12px] text-zinc-500">{stage.handoff.to}</span>
+                  </div>
+                </div>
+              ) : null}
+
+              <p className="text-[15px] leading-relaxed text-zinc-600">{stage.body}</p>
+
+              {stage.outcomes && stage.outcomes.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {stage.outcomes.map(o => (
+                    <OutcomeChip key={o.label} kind={o.kind} label={o.label} />
+                  ))}
+                </div>
+              )}
+            </motion.li>
+          )
+        })}
+      </ol>
+
+      {(journeyOutcome || sourceDoc) && (
+        <div className="flex flex-col gap-4 border-t border-zinc-200 pt-6 sm:flex-row sm:items-center sm:justify-between">
+          {journeyOutcome && (
+            <p className="max-w-2xl text-[15px] leading-relaxed text-zinc-600">
+              <span className="font-semibold text-zinc-900">Outcome: </span>
+              {journeyOutcome}
+            </p>
+          )}
+          {sourceDoc && sourceDoc.pages.length > 0 && (
+            <button
+              onClick={() => setDocIdx(0)}
+              className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full border border-zinc-300 px-4 py-2 text-[13px] font-medium text-zinc-800 transition hover:border-zinc-900 hover:text-zinc-900 sm:self-auto"
+            >
+              {sourceDoc.label}
+              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14M13 6l6 6-6 6" />
               </svg>
             </button>
-            {images.length > 1 && (
-              <>
-                <button
-                  onClick={(e) => { e.stopPropagation(); setLightboxIdx((lightboxIdx - 1 + images.length) % images.length) }}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 rounded-full bg-white/10 p-3 text-white transition hover:bg-white/20"
-                >
-                  <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-                  </svg>
-                </button>
-                <button
-                  onClick={(e) => { e.stopPropagation(); setLightboxIdx((lightboxIdx + 1) % images.length) }}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full bg-white/10 p-3 text-white transition hover:bg-white/20"
-                >
-                  <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                  </svg>
-                </button>
-              </>
-            )}
-            <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-1.5">
-              {images.map((_, i) => (
-                <button
-                  key={i}
-                  onClick={(e) => { e.stopPropagation(); setLightboxIdx(i) }}
-                  className={`h-1.5 rounded-full transition-all ${i === lightboxIdx ? 'w-5 bg-white' : 'w-1.5 bg-white/40'}`}
-                />
-              ))}
-            </div>
-          </motion.div>
+          )}
+        </div>
+      )}
+
+      <Lightbox images={sketches} title={`${title} sketch`} index={sketchIdx} onChange={setSketchIdx} />
+      {sourceDoc && (
+        <Lightbox images={sourceDoc.pages} title="Scenario doc page" index={docIdx} onChange={setDocIdx} />
+      )}
+    </div>
+  )
+}
+
+// ─── Diagram explorer (versioned system diagrams) ─────────────────────────────
+
+function DiagramExplorer({ section }: { section: CaseStudySection }) {
+  const { label, title, body, diagrams = [], questions = [] } = section
+  const [active, setActive] = useState(0)
+  const [screenIdx, setScreenIdx] = useState(0)
+  const frameRef = useRef<HTMLDivElement>(null)
+  const uid = useId()
+  const d = diagrams[active]
+
+  const resetFrame = () => { if (frameRef.current) frameRef.current.scrollTop = 0 }
+  const select = (i: number) => { setActive(i); setScreenIdx(0); resetFrame() }
+  const selectScreen = (i: number) => { setScreenIdx(i); resetFrame() }
+
+  if (!d) return null
+
+  const screens = d.screens ?? (d.image ? [{ src: d.image, caption: '' }] : [])
+  const screen = screens[Math.min(screenIdx, screens.length - 1)]
+  const chipClass =
+    d.chipTone === 'warn' ? 'bg-amber-50 text-amber-800'
+    : d.chipTone === 'neutral' ? 'bg-zinc-100 text-zinc-700'
+    : 'bg-emerald-50 text-emerald-800'
+
+  return (
+    <div className="grid gap-8">
+      <div className="grid gap-4">
+        {label && (
+          <p className="text-[10px] font-medium uppercase tracking-[0.28em] text-zinc-500" style={{ fontFamily: "'Jost', 'Inter', sans-serif" }}>
+            {label}
+          </p>
         )}
+        <h2 className="text-[clamp(26px,3vw,40px)] font-bold tracking-tight text-zinc-900" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>
+          {title}
+        </h2>
+        {body && <BodyText text={body} />}
+        {questions.length > 0 && (
+          <ul className="mt-1 grid gap-3 sm:grid-cols-2">
+            {questions.map(q => (
+              <li key={q.text} className="flex gap-3 rounded-xl border border-zinc-200 bg-white p-4">
+                <span
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-[15px] font-semibold text-white"
+                  style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+                  aria-hidden="true"
+                >
+                  ?
+                </span>
+                <span className="grid gap-1">
+                  <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-zinc-500" style={{ fontFamily: "'Jost', 'Inter', sans-serif" }}>
+                    {q.audience} view
+                  </span>
+                  <span className="text-[16px] font-medium leading-snug text-zinc-900">{q.text}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      {questions.length > 0 && (
+        <p className="-mb-4 text-[13px] text-zinc-500">Pick a scenario to see how each one answers them:</p>
+      )}
+      <div role="tablist" aria-label={`${title} versions`} className="grid gap-3 sm:grid-cols-3">
+        {diagrams.map((item, i) => {
+          const selected = i === active
+          const isFinal = /final/i.test(item.tag)
+          return (
+            <button
+              key={item.title}
+              role="tab"
+              id={`${uid}-tab-${i}`}
+              aria-selected={selected}
+              aria-controls={`${uid}-panel`}
+              onClick={() => select(i)}
+              className={`group grid gap-1.5 rounded-xl border p-4 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 ${
+                selected ? 'border-zinc-900 bg-white shadow-[0_8px_24px_-12px_rgba(0,0,0,0.25)]' : 'border-zinc-200 bg-white/60 hover:border-zinc-400'
+              }`}
+            >
+              <span className="flex items-center gap-2">
+                <span
+                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${
+                    selected ? (isFinal ? 'bg-emerald-600 text-white' : 'bg-zinc-900 text-white') : 'bg-zinc-100 text-zinc-600'
+                  }`}
+                >
+                  {i + 1}
+                </span>
+                <span
+                  className={`text-[10px] font-medium uppercase tracking-[0.18em] ${isFinal ? 'text-emerald-700' : 'text-zinc-500'}`}
+                  style={{ fontFamily: "'Jost', 'Inter', sans-serif" }}
+                >
+                  {item.tag}
+                </span>
+              </span>
+              <span className="text-[16px] font-semibold text-zinc-900">{item.title}</span>
+              <span className="text-[14px] leading-snug text-zinc-600">{item.summary}</span>
+            </button>
+          )
+        })}
+      </div>
+
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={active}
+          id={`${uid}-panel`}
+          role="tabpanel"
+          aria-labelledby={`${uid}-tab-${active}`}
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+          className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-8"
+        >
+          <div className="grid content-start gap-5">
+            <div className="grid gap-2">
+              <p className="text-[12px] font-medium text-zinc-500">Who</p>
+              <p className="w-fit rounded-md bg-zinc-100 px-2.5 py-1 text-[13px] font-medium text-zinc-800">{d.actor}</p>
+            </div>
+            <div className="grid gap-2">
+              <p className="text-[12px] font-medium text-zinc-500">Scenario</p>
+              <p className="text-[16px] leading-relaxed text-zinc-700">{d.scenario}</p>
+            </div>
+            <div className="grid gap-2">
+              <p className="text-[12px] font-medium text-zinc-500">{d.stepsLabel ?? 'Key steps'}</p>
+              <ol className="grid gap-2.5">
+                {d.steps.map((step, i) => (
+                  <li key={step} className="flex gap-3 text-[15px] leading-snug text-zinc-700">
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-zinc-300 text-[11px] font-semibold text-zinc-600">
+                      {i + 1}
+                    </span>
+                    <span>{step}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <div className="grid gap-2">
+              <p className="text-[12px] font-medium text-zinc-500">{d.chipsLabel}</p>
+              <ul className="flex flex-wrap gap-1.5">
+                {d.chips.map(chip => (
+                  <li key={chip} className={`rounded-md px-2 py-1 text-[12px] font-medium ${chipClass}`}>
+                    {chip}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <div className="grid min-w-0 content-start gap-3">
+            {screen?.caption && (
+              <p className="text-[13px] font-medium text-zinc-700">
+                {screens.length > 1 && <span className="text-zinc-400">{screenIdx + 1}/{screens.length} · </span>}
+                {screen.caption}
+              </p>
+            )}
+            <div className="relative overflow-hidden rounded-2xl border border-zinc-200 bg-white">
+              <div ref={frameRef} className="max-h-[520px] overflow-y-auto lg:max-h-[680px]">
+                <img src={screen?.src} alt={screen?.caption || `${d.title} system diagram`} className="w-full" />
+              </div>
+              <a
+                href={screen?.src}
+                target="_blank"
+                rel="noreferrer"
+                className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-[12px] font-medium text-zinc-800 shadow-md transition hover:bg-white"
+              >
+                <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+                </svg>
+                Open full size
+              </a>
+            </div>
+            {screens.length > 1 && (
+              <div className="grid grid-cols-3 gap-2" role="group" aria-label={`${d.title} screens`}>
+                {screens.map((s, i) => (
+                  <button
+                    key={s.src}
+                    onClick={() => selectScreen(i)}
+                    aria-pressed={i === screenIdx}
+                    className={`grid gap-1.5 rounded-xl border p-1.5 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 ${
+                      i === screenIdx ? 'border-zinc-900 bg-white' : 'border-zinc-200 bg-white/60 hover:border-zinc-400'
+                    }`}
+                  >
+                    <span className="block h-16 overflow-hidden rounded-lg bg-zinc-100 sm:h-20">
+                      <img src={s.src} alt="" loading="lazy" className="h-full w-full object-cover object-top" />
+                    </span>
+                    <span className="px-1 pb-0.5 text-[11px] leading-snug text-zinc-600">{s.caption}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+            <p className="text-[12px] text-zinc-500">
+              Scroll inside the {screens.length > 1 ? 'screen' : 'diagram'}, or open it full size in a new tab to read the details.
+            </p>
+          </div>
+        </motion.div>
       </AnimatePresence>
     </div>
   )
@@ -930,6 +1332,11 @@ function CanvasPreview({ url }: { url: string }) {
 
 // ─── Body text renderer (supports **bold**) ───────────────────────────────────
 
+function isPortraitAspect(aspect: string) {
+  const [w, h] = aspect.split('/').map(Number)
+  return h > w
+}
+
 function BodyText({ text }: { text: string }) {
   return (
     <div
@@ -1070,7 +1477,11 @@ export default function CaseStudy() {
                 transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
                 className="border-t border-zinc-200 py-14 first:border-t-0 first:pt-0"
               >
-                {s.layout === 'carousel' && s.images && s.images.length > 0 ? (
+                {s.layout === 'journey' && s.journey ? (
+                  <JourneyMap section={s} />
+                ) : s.layout === 'diagrams' && s.diagrams && s.diagrams.length > 0 ? (
+                  <DiagramExplorer section={s} />
+                ) :s.layout === 'carousel' && s.images && s.images.length > 0 ? (
                   <ImageCarousel label={s.label} title={s.title} body={s.body} images={s.images} />
                 ) : s.layout === 'gallery' && s.images && s.images.length > 0 ? (
                   <PhotoGallery label={s.label} title={s.title} body={s.body} images={s.images} />
@@ -1181,9 +1592,11 @@ export default function CaseStudy() {
                           whileInView={{ opacity: 1, y: 0 }}
                           viewport={{ once: true, margin: '-8% 0px' }}
                           transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-                          className="mt-4 overflow-hidden rounded-2xl border border-zinc-200 shadow-[0_20px_60px_-20px_rgba(0,0,0,0.18)]"
+                          className={`mt-4 overflow-hidden rounded-2xl border border-zinc-200 shadow-[0_20px_60px_-20px_rgba(0,0,0,0.18)] ${
+                            s.embedAspect && isPortraitAspect(s.embedAspect) ? 'mx-auto w-full max-w-[360px]' : ''
+                          }`}
                         >
-                          <div style={{ position: 'relative', paddingBottom: '56.25%', height: 0 }}>
+                          <div style={{ position: 'relative', aspectRatio: s.embedAspect ?? '16/9' }}>
                             <iframe
                               src={s.embedUrl}
                               allowFullScreen
