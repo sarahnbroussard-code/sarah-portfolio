@@ -6,6 +6,7 @@ export type CaseStudySection = {
   caption?: string
   stats?: { value: string; label: string }[]
   embedUrl?: string
+  embedAspect?: string   // video width/height, e.g. '16/9' (default) or '240/344' for portrait
   images?: string[]
   gifs?: string[]
   features?: { title: string; body?: string; video?: string; emoji?: string }[]
@@ -16,7 +17,26 @@ export type CaseStudySection = {
   // 'tabs'         : centered header + tab row, each tab has left text + right image/video
   // 'feature-grid' : 2-column card grid, each card has optional screenshot + icon/title/body
   // 'split'        : two-column — text/bullet-sections on one side, image on the other
-  layout?: 'tabs' | 'feature-grid' | 'split' | 'gallery'
+  // 'journey'      : persona card + staged journey map with sketches and outcome chips
+  // 'diagrams'     : version selector cards + one diagram at a time with its scenario, steps and chips
+  layout?: 'tabs' | 'feature-grid' | 'split' | 'gallery' | 'carousel' | 'journey' | 'diagrams'
+
+  // layout: 'diagrams'
+  questions?: { audience: string; text: string }[]   // framing questions shown above the selector cards
+  diagrams?: {
+    tag: string
+    title: string
+    summary: string
+    actor: string
+    scenario: string
+    image?: string                                  // single diagram, or…
+    screens?: { src: string; caption: string }[]     // several screens with a thumbnail strip
+    stepsLabel?: string                             // defaults to 'Key steps'
+    steps: string[]
+    chipsLabel: string
+    chips: string[]
+    chipTone?: 'warn' | 'good' | 'neutral'          // defaults to 'good'
+  }[]
   secondImage?: string   // when set alongside image, the two render side-by-side
 
   // layout: 'tabs'
@@ -43,6 +63,18 @@ export type CaseStudySection = {
   // layout: 'split'
   imagePosition?: 'left' | 'right'   // defaults to 'right'
   bulletSections?: { title: string; body: string }[]
+
+  // layout: 'journey'
+  persona?: { name: string; role: string; context: string; scenario?: string; goals: string[] }
+  journey?: {
+    title: string
+    body: string
+    image?: string
+    handoff?: { from: string; to: string }
+    outcomes?: { kind: 'folder' | 'rename' | 'tag' | 'hot' | 'done'; label: string }[]
+  }[]
+  journeyOutcome?: string
+  sourceDoc?: { label: string; pages: string[] }
 }
 
 export type CaseStudy = {
@@ -81,7 +113,7 @@ export const caseStudies: CaseStudy[] = [
     year: '2021 – Present',
     role: 'Senior Product Designer',
     company: 'Atlassian',
-    heroImage: 'https://images.squarespace-cdn.com/content/v1/5914b0b5ebbd1a1ee79dbf3e/acfcd7e1-6b9c-40ae-874d-6fc5e19cf1cb/Jiral+Align_hero.png',
+    heroImage: '/case-studies/atlassian-jira-align/001-jiral-align-hero.png',
     sections: [
       {
         title: 'What is Jira Align?',
@@ -101,7 +133,7 @@ export const caseStudies: CaseStudy[] = [
       {
         title: 'Project Overview',
         body: 'We integrated Enterprise Insights with Atlassian Analytics to replace a fragmented, support-heavy reporting experience with a more scalable self-service model. The initiative focused on improving onboarding and making Jira Align data easier to access, combine, and act on within Atlassian\'s native analytics ecosystem.',
-        image: 'https://images.squarespace-cdn.com/content/v1/5914b0b5ebbd1a1ee79dbf3e/411b6d9a-1b9c-4d77-9eea-20c504612381/Overview+-+168.png',
+        image: '/case-studies/atlassian-jira-align/002-overview-168.png',
       },
       {
         label: 'Problem',
@@ -155,7 +187,7 @@ export const caseStudies: CaseStudy[] = [
         label: 'Research',
         title: 'Support ticket volume',
         body: 'We reviewed Enterprise Insights support tickets and identified that 47% were related to setting up user access to Enterprise Insights. The average support team spent upwards of 168 hours per month setting up user access to Enterprise Insights.',
-        image: 'https://images.squarespace-cdn.com/content/v1/5914b0b5ebbd1a1ee79dbf3e/1d28b891-cce8-46c3-8b8e-d7b064c92a8a/Screenshot+2025-11-18+at+2.38.42%E2%80%AFPM.png',
+        image: '/case-studies/atlassian-jira-align/003-screenshot-2025-11-18-at-2-38-42-pm.png',
         secondImage: '/JiraAlignTickets.png',
         stats: [
           { value: '47%', label: 'of support tickets related to EI access setup' },
@@ -186,6 +218,8 @@ export const caseStudies: CaseStudy[] = [
             body: 'Shift from a high-touch, support-dependent experience to a more repeatable, in-product workflow that could support growth.',
           },
         ],
+        image: '/case-studies/atlassian-jira-align/004-personas-slide.jpg',
+        secondImage: '/case-studies/atlassian-jira-align/005-challlenge.jpg',
       },
       {
         layout: 'split',
@@ -258,12 +292,12 @@ export const caseStudies: CaseStudy[] = [
           {
             title: 'User journey — onboarding to insights',
             body: 'The end-user path from receiving access through navigating dashboards and creating their first custom view.',
-            image: 'https://images.squarespace-cdn.com/content/v1/5914b0b5ebbd1a1ee79dbf3e/7bf3b0ad-e8ee-417e-a14e-d04acae8ded5/Screenshot+2023-05-02+at+12.06+1.png',
+            image: '/case-studies/atlassian-jira-align/007-screenshot-2023-05-02-at-12-06-1.png',
           },
           {
             title: 'Onboarding & self-service map',
             body: 'Combined view of both journeys showing the handoff points and where self-service eliminates the previous support dependency.',
-            image: 'https://images.squarespace-cdn.com/content/v1/5914b0b5ebbd1a1ee79dbf3e/1cc77b38-3813-49b3-a0ee-80e800812268/Publish_Journey+map.png',
+            image: '/case-studies/atlassian-jira-align/008-publish-journey-map.png',
           },
         ],
       },
@@ -304,7 +338,7 @@ export const caseStudies: CaseStudy[] = [
     year: '2024',
     role: 'Lead Product Designer',
     company: 'Atlassian',
-    heroImage: 'https://images.squarespace-cdn.com/content/v1/5914b0b5ebbd1a1ee79dbf3e/2e9372b9-393a-49ae-9058-c51f5d91876f/navigation+hero.png',
+    heroImage: '/case-studies/jira-align-1/001-navigation-hero.png',
     heroImageFit: 'contain',
     sections: [
       {
@@ -312,6 +346,16 @@ export const caseStudies: CaseStudy[] = [
         title: 'Enterprise Agility at Scale',
         body: 'I led the product design team for Jira Align, Atlassian\'s enterprise agility platform. Our mission: simplify a complex product, strengthen cross-functional alignment, and scale design to support rapid cloud growth. The impact? Increased user satisfaction, stronger product-market fit, and accelerated enterprise adoption.',
         image: '/IntroJiraAlign.png',
+      },
+      {
+        layout: 'gallery',
+        label: 'Context',
+        title: 'Jira Align at a glance',
+        body: '',
+        images: [
+          '/case-studies/jira-align-1/002-screenshot-2025-12-04-at-1-22-09-pm.png',
+          '/case-studies/jira-align-1/003-screenshot-2025-12-04-at-1-19-42-pm.png',
+        ],
       },
       {
         layout: 'feature-grid',
@@ -351,25 +395,25 @@ export const caseStudies: CaseStudy[] = [
             label: 'Nested Navigation',
             title: 'Nested Navigation',
             body: "Users consistently struggled to locate pages, with navigation described as 'deep' and 'confusing.' Eye-tracking showed users spending excessive time scanning the left nav before finding their destination.",
-            image: 'https://images.squarespace-cdn.com/content/v1/5914b0b5ebbd1a1ee79dbf3e/32ec87ae-281d-4064-ac39-f747fc95e5a2/oldprogram+room.png',
+            image: '/case-studies/jira-align-1/004-oldprogram-room.png',
           },
           {
             label: 'Bloated Product',
             title: 'Bloated Product',
             body: 'Too many unused features cluttered the interface and overwhelmed users. Feature discovery research showed that over 60% of nav items were rarely or never used by the majority of customers.',
-            image: 'https://images.squarespace-cdn.com/content/v1/5914b0b5ebbd1a1ee79dbf3e/6d8591f1-79de-44ef-b018-74b686f5a89e/Screenshot+2025-12-04+at+2.00.40%E2%80%AFPM.png',
+            image: '/case-studies/jira-align-1/005-screenshot-2025-12-04-at-2-00-40-pm.png',
           },
           {
             label: 'Homepage Friction',
             title: 'Homepage Friction',
             body: "Valuable homepage real estate was being wasted by tutorials that weren't widely used. As software that tracks goals and work, users wanted a dashboard to clearly get a high-level view of their programs and status.",
-            image: 'https://images.squarespace-cdn.com/content/v1/5914b0b5ebbd1a1ee79dbf3e/de22f92c-97f1-45b7-8fa0-6fbcf923fe2c/OldHomepage.png',
+            image: '/case-studies/jira-align-1/006-oldhomepage.png',
           },
           {
             label: 'Objectives Tree Confusion',
             title: 'Objectives Tree Confusion',
             body: 'Users needed clearer visual hierarchy and status indicators across strategic goals. The existing tree structure lacked the visual language to communicate progress and dependencies at a glance.',
-            image: 'https://images.squarespace-cdn.com/content/v1/5914b0b5ebbd1a1ee79dbf3e/62e44e8a-02a0-4fe3-a647-bd1461cb37b2/Old_ObjectivesTreeHomepage.png',
+            image: '/case-studies/jira-align-1/007-old-objectivestreehomepage.png',
           },
         ],
       },
@@ -377,6 +421,7 @@ export const caseStudies: CaseStudy[] = [
         label: 'Design System',
         title: 'Adopting Atlassian\'s navigation pattern',
         body: 'Adopting navigation, a core piece of the Atlassian experience allows us to take advantage of previous work and give us a good base to start from for future projects.\n\nSwitching to Atlassian\'s horizontal navigation system immediately reduced cognitive load by aligning Jira Align with the broader ecosystem users already knew.',
+        image: '/case-studies/jira-align-1/008-screenshot-2025-12-04-at-1-19-19-pm.png',
       },
       {
         layout: 'feature-grid',
@@ -420,17 +465,17 @@ export const caseStudies: CaseStudy[] = [
           {
             title: 'Consistent Navigation',
             body: 'Implemented Atlassian\'s horizontal IA, bringing familiar patterns and reducing cognitive load across the entire product.',
-            image: 'https://images.squarespace-cdn.com/content/v1/5914b0b5ebbd1a1ee79dbf3e/ac88b3ed-6a4a-4399-9acd-07747d641972/Screenshot+2025-12-10+at+2.44.36%E2%80%AFPM.png',
+            image: '/case-studies/jira-align-1/010-screenshot-2025-12-10-at-2-44-36-pm.png',
           },
           {
             title: 'Objectives Tree Redesign',
             body: 'Redesigned the Objectives Tree with clearer visual hierarchy, status indicators, and dependency visualization — making strategic goals immediately legible.',
-            image: 'https://images.squarespace-cdn.com/content/v1/5914b0b5ebbd1a1ee79dbf3e/39014d75-d5af-497d-8b2a-972007bd1e83/New+objectives+tree.png',
+            image: '/case-studies/jira-align-1/011-new-objectives-tree.png',
           },
           {
             title: 'Support Through Change',
             body: 'Refreshed the Help homepage and added context-aware guidance to ease transitions for both new and experienced users navigating the redesigned product.',
-            image: 'https://images.squarespace-cdn.com/content/v1/5914b0b5ebbd1a1ee79dbf3e/c217fe7f-5f9d-4148-b460-551291480b69/Screenshot+2025-12-10+at+2.42.24%E2%80%AFPM.png',
+            image: '/case-studies/jira-align-1/012-screenshot-2025-12-10-at-2-42-24-pm.png',
           },
         ],
       },
@@ -444,13 +489,13 @@ export const caseStudies: CaseStudy[] = [
             icon: '📄',
             title: 'Before',
             body: 'Homepage dominated by tutorials and onboarding content. Key program data buried. Users required to navigate multiple levels to understand portfolio status.',
-            image: 'https://images.squarespace-cdn.com/content/v1/5914b0b5ebbd1a1ee79dbf3e/a7aa16ed-b7cb-4f4f-88cc-5f8e1b264170/%5BOLD%5D+Home+%2B+starred.png',
+            image: '/case-studies/jira-align-1/013-old-home-starred.png',
           },
           {
             icon: '📊',
             title: 'After',
             body: 'Homepage redesigned as a true dashboard — starred programs, status at a glance, and a clear hierarchy that surfaces the right information to the right user immediately.',
-            image: 'https://images.squarespace-cdn.com/content/v1/5914b0b5ebbd1a1ee79dbf3e/63e7d868-7ead-48cb-b0b1-3af3a251b585/%5BNEW%5D+Home+%2B+starred.png',
+            image: '/case-studies/jira-align-1/014-new-home-starred.png',
           },
         ],
       },
@@ -471,7 +516,7 @@ export const caseStudies: CaseStudy[] = [
     year: '2020',
     role: 'Lead UX Designer',
     company: 'NARS',
-    heroImage: 'https://images.squarespace-cdn.com/content/v1/5914b0b5ebbd1a1ee79dbf3e/1590091436008-VX7VM6DIMG3DAOJK7JZ6/cover.png',
+    heroImage: '/case-studies/virtual-tryon/001-cover.png',
     sections: [
       {
         title: 'Project Highlight',
@@ -487,13 +532,38 @@ export const caseStudies: CaseStudy[] = [
         label: 'North Star Design Sprint',
         title: 'North Star Design Sprint',
         body: 'A North Star helps teams to clearly define goals, validate assumptions, and decide on a product roadmap before starting development or committing to a set of features. It seeks to address strategic issues using interdisciplinary, rapid prototyping, and user testing.\n\nI facilitated a remote design sprint because — COVID. It was great. I would say even more efficient than many design sprints I\'ve been a part of.\n\n**Process:** Created Miro Board guide · Independent work areas for participants · 2-day storyboards · 2 days documentation · Presented to NARS internal branding team.',
-        image: 'https://images.squarespace-cdn.com/content/v1/5914b0b5ebbd1a1ee79dbf3e/1590093547011-B4HM47EEU5YDSOK9K8P2/Screen+Shot+2020-05-21+at+3.38.05+PM.png',
+        image: '/case-studies/virtual-tryon/002-screen-shot-2020-05-21-at-3-38-05-pm.png',
         embedUrl: 'https://miro.com/app/live-embed/o9J_ku48GzU=/?embedMode=view_only_without_ui&moveToViewport=-7419,7512,4060,3334&embedId=554913942218',
       },
       {
         label: 'The Question & Goal',
         title: 'Key questions & goals',
         body: '**THE QUESTION:**\nCan we really replace the need to try on products physically before buying and compete with larger box stores?\n\n**THE GOAL:**\nIn two years\' time we will have brought new users to the world of beauty using VTO as a tool for personalization, social connection, interaction, and education.',
+      },
+      {
+        layout: 'gallery',
+        label: 'North Star',
+        title: 'NARS North Star story',
+        body: '',
+        images: [
+          '/case-studies/virtual-tryon/019-screen-shot-2020-05-21-at-3-58-37-pm.png',
+          '/case-studies/virtual-tryon/020-screen-shot-2020-05-21-at-3-58-50-pm.png',
+          '/case-studies/virtual-tryon/021-screen-shot-2020-05-21-at-3-59-04-pm.png',
+          '/case-studies/virtual-tryon/022-screen-shot-2020-05-21-at-3-59-15-pm.png',
+          '/case-studies/virtual-tryon/023-screen-shot-2020-05-21-at-3-59-30-pm.png',
+          '/case-studies/virtual-tryon/024-screen-shot-2020-05-21-at-3-59-36-pm.png',
+          '/case-studies/virtual-tryon/025-screen-shot-2020-05-21-at-3-59-42-pm.png',
+          '/case-studies/virtual-tryon/026-screen-shot-2020-05-21-at-3-59-52-pm.png',
+          '/case-studies/virtual-tryon/027-screen-shot-2020-05-21-at-3-59-58-pm.png',
+          '/case-studies/virtual-tryon/028-screen-shot-2020-05-21-at-4-00-05-pm.png',
+          '/case-studies/virtual-tryon/029-screen-shot-2020-05-21-at-4-00-12-pm.png',
+          '/case-studies/virtual-tryon/030-screen-shot-2020-05-21-at-4-00-18-pm.png',
+          '/case-studies/virtual-tryon/031-screen-shot-2020-05-21-at-4-00-25-pm.png',
+          '/case-studies/virtual-tryon/032-screen-shot-2020-05-21-at-4-00-34-pm.png',
+          '/case-studies/virtual-tryon/033-screen-shot-2020-05-21-at-4-00-41-pm.png',
+          '/case-studies/virtual-tryon/034-screen-shot-2020-05-21-at-4-00-56-pm.png',
+          '/case-studies/virtual-tryon/035-screen-shot-2020-05-21-at-4-01-05-pm.png',
+        ],
       },
       {
         label: 'Process',
@@ -505,7 +575,7 @@ export const caseStudies: CaseStudy[] = [
         label: 'Sketch & Decide',
         title: 'Storyboards',
         body: 'Two days of independent storyboarding produced multiple competing visions for the VTO experience, each grounded in a distinct user motivation.',
-        images: ['/Nars_RemoteDesignSprint.jpg', '/Nars_Storys.png'],
+        images: ['/Nars_RemoteDesignSprint.jpg', '/Nars_Storys.png', '/case-studies/virtual-tryon/003-screen-shot-2020-05-21-at-3-38-18-pm.png', '/case-studies/virtual-tryon/004-screen-shot-2020-05-21-at-3-38-26-pm.png'],
       },
       {
         label: 'Process',
@@ -514,10 +584,33 @@ export const caseStudies: CaseStudy[] = [
         images: ['/Crazy8.jpg', '/NarsVTOCategories.jpg', '/Nars_turnHead.jpg', '/Nars_RemoteDesignSprint.png'],
       },
       {
+        layout: 'gallery',
+        label: 'Process',
+        title: 'Sprint photos',
+        body: '',
+        images: [
+          '/case-studies/virtual-tryon/006-img-2076.jpg',
+          '/case-studies/virtual-tryon/007-img-2108.jpg',
+          '/case-studies/virtual-tryon/008-img-2111.jpg',
+          '/case-studies/virtual-tryon/009-img-2107.jpg',
+          '/case-studies/virtual-tryon/010-img-2109.jpg',
+          '/case-studies/virtual-tryon/011-img-2106.jpg',
+          '/case-studies/virtual-tryon/012-img-2105.jpg',
+          '/case-studies/virtual-tryon/013-img-2075.jpg',
+          '/case-studies/virtual-tryon/014-img-2074.jpg',
+          '/case-studies/virtual-tryon/015-img-2110.jpg',
+          '/case-studies/virtual-tryon/016-img-2073.jpg',
+          '/case-studies/virtual-tryon/017-img-2048.jpg',
+          '/case-studies/virtual-tryon/018-img-2047.jpg',
+        ],
+      },
+      {
         label: 'Process',
         title: 'Prototype of Northstar',
         body: 'Interactive prototype built to test the north star concept with real users — validating whether VTO could deliver the personalization and social experience the brand wanted.',
         gifs: ['/VTO_1.gif', '/VTO_2.gif'],
+        embedUrl: 'https://player.vimeo.com/video/421272357?badge=0&autopause=0',
+        embedAspect: '240/344',
       },
     ],
   },
@@ -540,12 +633,22 @@ export const caseStudies: CaseStudy[] = [
         image: '/Ingest_design_strategy.png',
       },
       {
+        layout: 'gallery',
+        label: 'Project Overview',
+        title: 'Early concepts',
+        body: '',
+        images: [
+          '/case-studies/disco-ingest/001-menu-proposal-1x.png',
+          '/case-studies/disco-ingest/002-screen-shot-2020-09-10-at-3-25-01-pm.jpg',
+        ],
+      },
+      {
         layout: 'split',
         imagePosition: 'right',
         label: 'Problem',
         title: 'The Problem',
         body: 'The existing ingest process was entirely manual — hardware mailed via FedEx, a support team running a remediation runbook, and customers left completely in the dark.',
-        image: 'https://images.squarespace-cdn.com/content/v1/5914b0b5ebbd1a1ee79dbf3e/1592242330945-NKTR8O4179774S2OF56Z/Screen+Shot+2020-06-15+at+11.38.05+AM.png',
+        image: '/case-studies/disco-ingest/003-screen-shot-2020-06-15-at-11-38-05-am.png',
         features: [
           {
             emoji: '🚚',
@@ -585,13 +688,13 @@ export const caseStudies: CaseStudy[] = [
         label: 'Research',
         title: 'Becoming an expert on load files',
         body: 'I had many sessions reviewing and transcribing a manual process created by Data Ops. A lot of my preliminary research involved bringing to light current processes, transcribing, and creating documentation. This technical grounding was essential — it\'s impossible to design for a workflow you don\'t fully understand.',
-        image: 'https://images.squarespace-cdn.com/content/v1/5914b0b5ebbd1a1ee79dbf3e/1599759803258-YKPL7SD2WUUAZ5E6AJ7M/LoadFileStructure.png',
+        image: '/case-studies/disco-ingest/004-loadfilestructure.png',
       },
       {
         label: 'Research',
         title: 'User journeys — current vs. desired',
         body: 'Thoroughly documented current user flow vs. desired user flow to make the gap between pain and solution concrete for the team.',
-        image: 'https://images.squarespace-cdn.com/content/v1/5914b0b5ebbd1a1ee79dbf3e/1592254473053-9QKY8KBV673HPZW2V3CJ/Frame+1.png',
+        image: '/case-studies/disco-ingest/005-frame-1.png',
       },
       {
         label: 'Design Process',
@@ -602,7 +705,7 @@ export const caseStudies: CaseStudy[] = [
         label: 'Research',
         title: 'Research goals & synthesis',
         body: 'Conducted remote and onsite user interviews and gathered valuable feedback to enhance usability. Documented findings and patterns across multiple studies, and made recommendations based on synthesis.',
-        image: 'https://images.squarespace-cdn.com/content/v1/5914b0b5ebbd1a1ee79dbf3e/1599770522225-VUDY0C54ADTFKHRQGC1U/Goals.png',
+        image: '/case-studies/disco-ingest/006-goals.png',
         caption: 'Conducted remote and onsite user interviews and gathered valuable feedback and enhanced usability.',
       },
       {
@@ -625,6 +728,43 @@ export const caseStudies: CaseStudy[] = [
         embedUrl: 'https://player.vimeo.com/video/357960596?h=3297228d2a&badge=0&autopause=0&player_id=0&app_id=58479',
       },
       {
+        layout: 'gallery',
+        label: 'Research',
+        title: 'Interview findings deck',
+        body: '',
+        images: [
+          '/case-studies/disco-ingest/024-ss-ingest-interviews-findings-page-01.jpg',
+          '/case-studies/disco-ingest/025-ss-ingest-interviews-findings-page-02.jpg',
+          '/case-studies/disco-ingest/026-ss-ingest-interviews-findings-page-03.jpg',
+          '/case-studies/disco-ingest/027-ss-ingest-interviews-findings-page-04.jpg',
+          '/case-studies/disco-ingest/028-ss-ingest-interviews-findings-page-05.jpg',
+          '/case-studies/disco-ingest/029-ss-ingest-interviews-findings-page-06.jpg',
+          '/case-studies/disco-ingest/030-ss-ingest-interviews-findings-page-07.jpg',
+          '/case-studies/disco-ingest/031-ss-ingest-interviews-findings-page-08.jpg',
+          '/case-studies/disco-ingest/032-ss-ingest-interviews-findings-page-09.jpg',
+          '/case-studies/disco-ingest/033-ss-ingest-interviews-findings-page-10.jpg',
+          '/case-studies/disco-ingest/034-ss-ingest-interviews-findings-page-11.jpg',
+          '/case-studies/disco-ingest/035-ss-ingest-interviews-findings-page-12.jpg',
+          '/case-studies/disco-ingest/036-ss-ingest-interviews-findings-page-13.jpg',
+          '/case-studies/disco-ingest/037-ss-ingest-interviews-findings-page-14.jpg',
+          '/case-studies/disco-ingest/038-ss-ingest-interviews-findings-page-15.jpg',
+          '/case-studies/disco-ingest/039-ss-ingest-interviews-findings-page-16.jpg',
+          '/case-studies/disco-ingest/040-ss-ingest-interviews-findings-page-17.jpg',
+          '/case-studies/disco-ingest/041-ss-ingest-interviews-findings-page-18.jpg',
+          '/case-studies/disco-ingest/042-ss-ingest-interviews-findings-page-19.jpg',
+          '/case-studies/disco-ingest/043-ss-ingest-interviews-findings-page-20.jpg',
+          '/case-studies/disco-ingest/044-ss-ingest-interviews-findings-page-21.jpg',
+          '/case-studies/disco-ingest/045-ss-ingest-interviews-findings-page-22.jpg',
+          '/case-studies/disco-ingest/046-ss-ingest-interviews-findings-page-23.jpg',
+          '/case-studies/disco-ingest/047-ss-ingest-interviews-findings-page-24.jpg',
+          '/case-studies/disco-ingest/048-ss-ingest-interviews-findings-page-25.jpg',
+          '/case-studies/disco-ingest/049-ss-ingest-interviews-findings-page-26.jpg',
+          '/case-studies/disco-ingest/050-ss-ingest-interviews-findings-page-27.jpg',
+          '/case-studies/disco-ingest/051-ss-ingest-interviews-findings-page-28.jpg',
+          '/case-studies/disco-ingest/052-ss-ingest-interviews-findings-page-29.jpg',
+        ],
+      },
+      {
         label: 'OUTCOMES',
         title: 'Outcomes',
         body: '',
@@ -638,6 +778,24 @@ export const caseStudies: CaseStudy[] = [
         ],
       },
       {
+        layout: 'gallery',
+        label: 'Results',
+        title: 'Findings & insights',
+        body: '',
+        images: [
+          '/case-studies/disco-ingest/012-1.png',
+          '/case-studies/disco-ingest/013-2.png',
+          '/case-studies/disco-ingest/014-3.png',
+          '/case-studies/disco-ingest/015-4.png',
+          '/case-studies/disco-ingest/016-5.png',
+          '/case-studies/disco-ingest/017-6.png',
+          '/case-studies/disco-ingest/018-7.png',
+          '/case-studies/disco-ingest/019-dark.png',
+          '/case-studies/disco-ingest/020-frame-1.png',
+          '/case-studies/disco-ingest/021-frame-2.png',
+        ],
+      },
+      {
         label: 'Results',
         title: 'Findings, fixes & results',
         body: 'Final study findings compiled, prototype updated in InVision, and design specifications delivered to engineering. The team delivered an MVP to customers a few months later.',
@@ -645,12 +803,12 @@ export const caseStudies: CaseStudy[] = [
           {
             title: 'Fixes',
             body: 'Design refinements based on usability findings — addressing points of confusion surfaced during testing with clients and the client services team.',
-            image: 'https://images.squarespace-cdn.com/content/v1/5914b0b5ebbd1a1ee79dbf3e/1599771045811-HFFWB7FQE1AEPTASBG2C/Fixes.png',
+            image: '/case-studies/disco-ingest/022-fixes.png',
           },
           {
             title: 'Results',
             body: 'Shipped results — the self-service ingest experience in production. Extremely positive feedback from clients, with strong demand to push the full self-remediation version forward.',
-            image: 'https://images.squarespace-cdn.com/content/v1/5914b0b5ebbd1a1ee79dbf3e/1599768167800-TK4PFND9E2LK1EO9ME89/Results-web.png',
+            image: '/case-studies/disco-ingest/023-results-web.png',
           },
         ],
       },
@@ -674,7 +832,7 @@ export const caseStudies: CaseStudy[] = [
         label: 'North Star',
         title: 'North Star Design Sprint',
         body: 'After ingest launched we kicked off a North Star design sprint to align and understand how the future of getting information in and out of DISCO might look like.\n\nNorth star design sprint for all things self-service in our application — gathering of the minds to ideate product offerings for self-service uploading, reporting, billing, and matter creation.',
-        image: 'https://images.squarespace-cdn.com/content/v1/5914b0b5ebbd1a1ee79dbf3e/1592242064570-A4V1NCP7T89DHCN6VD4J/Screen+Shot+2020-06-15+at+12.26.35+PM.png',
+        image: '/case-studies/disco-ingest/055-screen-shot-2020-06-15-at-12-26-35-pm.png',
       },
       {
         label: 'FINAL DESIGN',
@@ -694,34 +852,152 @@ export const caseStudies: CaseStudy[] = [
     year: '2019',
     role: 'Senior Product Designer',
     company: 'DISCO',
-    heroImage: 'https://images.squarespace-cdn.com/content/v1/5914b0b5ebbd1a1ee79dbf3e/1568840205582-8NO8R1EAD9LXMFJFT3II/1.png?format=1000w',
+    heroImage: '/case-studies/documentation/000-hero.png',
     sections: [
+      {
+        label: 'Final Product',
+        title: 'Final product',
+        body: '',
+        embedUrl: 'https://player.vimeo.com/video/360903304?h=5b7648c24b&badge=0&autopause=0',
+        embedAspect: '426/142',
+      },
       {
         label: 'Process',
         title: 'Documenting current state and future state',
-        body: 'Documenting the current manual process using a system diagram. Creating an optimal proposal for the administrator and the user.\n\nThree system diagram versions were developed and reviewed with stakeholders:\n• LF current flow — documenting the as-is manual process\n• LF future flow v2 — first proposed optimized path\n• LF future flow v3 — refined final proposal after stakeholder alignment',
+        body: 'Documenting the current manual process using a system diagram, then creating an optimal proposal for the administrator and the user. Three system diagram versions were developed and reviewed with stakeholders.',
+        layout: 'diagrams',
+        diagrams: [
+          {
+            tag: 'Current state',
+            title: 'LF current flow',
+            summary: 'Documenting the as-is manual process',
+            actor: 'Data Ops (internal team)',
+            scenario: 'A client sends a load file over FTP. Data Ops moves it through a chain of internal tools by hand before anything reaches DISCO.',
+            image: '/case-studies/documentation/003-lf-current-flow.png',
+            steps: [
+              'Copies volume paths into the internal ingest report creator',
+              'Checks the volume folder and sends errors back to the client to fix',
+              'Opens a Zendesk ticket and fills out a 3-tab QC spreadsheet',
+              'Uploads through RealTime DataXO, then into DISCO Matters',
+              'Hand-edits .opt and .dat files with search-and-replace when errors appear',
+            ],
+            chipsLabel: 'Tools touched',
+            chips: ['Ingest report creator', 'Volume folder', 'Zendesk', 'QC spreadsheet', 'RealTime DataXO', 'DISCO Matters upload'],
+            chipTone: 'warn',
+          },
+          {
+            tag: 'Proposal · v2',
+            title: 'LF future flow v2',
+            summary: 'First proposed optimized path',
+            actor: 'User (self-service)',
+            scenario: 'The user uploads their own load file in DISCO. The product validates and maps it, taking Data Ops out of the loop.',
+            image: '/case-studies/documentation/004-lf-future-flow-v2-wimages.png',
+            steps: [
+              'Offers a saved template when the load file looks familiar',
+              'Validates the load file and blocks mapping until it passes',
+              'Checks 3 error types: structure, field data types, and referential integrity',
+              'Shows failing rows alongside the specific structure errors',
+              'Confirms field mapping against DISCO fields',
+            ],
+            chipsLabel: 'What changed',
+            chips: ['Self-service upload', 'Template reuse', 'Automatic validation'],
+          },
+          {
+            tag: 'Final · v3',
+            title: 'LF future flow v3',
+            summary: 'Refined final proposal after stakeholder alignment',
+            actor: 'User (self-service)',
+            scenario: 'Stakeholder feedback simplified the flow into a step-by-step wizard with clear checkpoints and a recovery path when a load file fails.',
+            image: '/case-studies/documentation/005-lf-future-flow-v3.png',
+            steps: [
+              'Name, description, and alert preferences, remembered from last time',
+              'Choose files — the opt file is auto-selected, with warnings for unusual picks',
+              'Validation fails fast; the user fixes the load file outside DISCO and re-uploads',
+              'Pick a named template, with warnings for fields missing from the load file',
+              'On-demand mapping validation flags type mismatches, then ingest options and summary',
+            ],
+            chipsLabel: 'What changed',
+            chips: ['Remembered preferences', 'Clear recovery path', 'Type-aware mapping warnings'],
+          },
+        ],
       },
       {
-        label: 'Alignment',
+        label: 'Alignment · UI Experience',
         title: 'Detailed card states',
-        body: 'After getting approval for the optimal user journey, I documented each card state in detail. The system diagram answered critical questions that could not be resolved through wireframes alone:\n\n• What does the admin see on the back end?\n• What does the user see and how do we communicate the remediation process of their files?',
-      },
-      {
-        label: 'UI Experience',
-        title: 'UI Experience',
-        body: 'Three distinct ingest scenarios were designed and documented, each with its own edge cases and state management requirements.',
-        features: [
+        body: 'After getting approval for the optimal user journey, I documented each card state in detail across three ingest scenarios, each with its own edge cases and state management requirements. The system diagram answered two questions that wireframes alone couldn\'t:',
+        questions: [
+          { audience: 'Admin', text: 'What does the admin see on the back end?' },
+          { audience: 'User', text: 'What does the user see, and how do we communicate the remediation of their files?' },
+        ],
+        layout: 'diagrams',
+        diagrams: [
           {
-            title: 'Native Ingest with Remediation',
-            body: 'The full self-service flow — upload, automatic error detection, and in-product remediation without support intervention. Three UI screens covering the upload, error, and remediation states.',
+            tag: 'Native files',
+            title: 'Native ingest with remediation',
+            summary: 'Files that need special handling are fixed by DISCO Data Ops',
+            actor: 'User + DISCO Data Ops',
+            scenario: 'A user uploads native files. Anything that needs special handling is routed to DISCO Data Ops, who remediate it behind the scenes while the user follows progress on a single card.',
+            screens: [
+              { src: '/case-studies/documentation/006-native-flow-yes-disco-remediation-2x.png', caption: 'User and Data Ops card states' },
+              { src: '/case-studies/documentation/007-ingestdonenon-disco-people-2x.png', caption: 'Email to an included teammate' },
+              { src: '/case-studies/documentation/008-ingestdoneremediation-2x.png', caption: 'Email to the person who ran the ingest' },
+            ],
+            stepsLabel: 'What the screens show',
+            steps: [
+              'New ingest → Native files starts a progress card: transfer, unpack, create documents, build relationships, Data Ops QC',
+              'The card tells the user when files needing special handling have gone to Data Ops',
+              'Data Ops see the same card with admin actions: mark as complete, ingest and exception reports',
+              'After QC, the user can open the new documents straight from the card',
+              'Completion emails report how many documents were routed to Data Ops',
+            ],
+            chipsLabel: 'States covered',
+            chips: ['In progress', 'Data Ops QC', 'Complete', 'Email notifications'],
+            chipTone: 'neutral',
           },
           {
-            title: 'Native Ingest without Remediation',
-            body: 'Simplified upload path for clean data sets — streamlined to remove unnecessary remediation steps and surface success states clearly.',
+            tag: 'Native files',
+            title: 'Native ingest without remediation',
+            summary: 'The user handles their own exceptions, so the flow is shorter',
+            actor: 'User',
+            scenario: 'The user chooses to handle exceptions themselves ("I got this"). With no Data Ops QC stage, the ingest finishes sooner and the card goes straight to complete.',
+            screens: [
+              { src: '/case-studies/documentation/009-native-flow-no-disco-remediation-2x.png', caption: 'Card states without Data Ops QC' },
+              { src: '/case-studies/documentation/010-currentview-noremediation-2x.png', caption: 'Ingest details' },
+              { src: '/case-studies/documentation/011-ingestdonenoremediation-2x.png', caption: 'Completion email' },
+            ],
+            stepsLabel: 'What the screens show',
+            steps: [
+              'A four-stage progress card, with no Data Ops QC stage',
+              'The card confirms "Your ingest is complete" and links to the new documents',
+              'Ingest details record every setting, including exception handling: "I got this"',
+              'The completion email links straight to the ingest',
+            ],
+            chipsLabel: 'States covered',
+            chips: ['In progress', 'Complete', 'Ingest details', 'Email notification'],
+            chipTone: 'neutral',
           },
           {
-            title: 'Load File without Remediation',
-            body: 'The load file upload path for structured data — handling the specific metadata and column-mapping requirements of load file formats.',
+            tag: 'Load file',
+            title: 'Load file without remediation',
+            summary: 'Data Ops split the load file into linked supporting ingests',
+            actor: 'User + DISCO Data Ops',
+            scenario: 'A user uploads a load file. It waits in the Data Ops queue while Data Ops create supporting child ingests and link them back to the original.',
+            screens: [
+              { src: '/case-studies/documentation/012-screen-shot-2019-09-18-at-3-46-52-pm.png', caption: 'Transfer and Data Ops server view' },
+              { src: '/case-studies/documentation/013-screen-shot-2019-09-18-at-3-47-15-pm.png', caption: 'Child ingests, completion and delete' },
+              { src: '/case-studies/documentation/014-load-file-remediation-child-2x.png', caption: 'Parent ingest details' },
+            ],
+            stepsLabel: 'What the screens show',
+            steps: [
+              'The load file transfers, then waits in the Data Ops queue',
+              'Data Ops create child ingests (WH001_1, WH001_2) and link them to the parent',
+              'The parent holds at 90% until every child ingest finishes',
+              'Data Ops mark the parent complete, which notifies everyone on the ingest',
+              'Details link parent and children both ways; deleting a parent warns that its children go too',
+            ],
+            chipsLabel: 'States covered',
+            chips: ['Data Ops queue', 'Parent and child ingests', 'Mark as complete', 'Delete warnings'],
+            chipTone: 'neutral',
           },
         ],
       },
@@ -737,16 +1013,18 @@ export const caseStudies: CaseStudy[] = [
     year: '2019',
     role: 'Senior Product Designer',
     company: 'DISCO',
-    heroImage: 'https://images.squarespace-cdn.com/content/v1/5914b0b5ebbd1a1ee79dbf3e/1567646420292-PWC587Y3ZCU4CD914ENG/modelsharing_hero.png?format=1000w',
+    heroImage: '/case-studies/crossmatter-ai-models/000-hero.png',
     sections: [
       {
         title: 'Cross-Matter AI Models',
         body: 'AI models leverage existing work product across DISCO\'s organization to accelerate and enrich tagging predictions. Users can find evidence faster by leveraging tagging decisions from across their organization. "Boosting" tags with appropriate cross-matter AI models enables better predictions instantly.',
+        image: '/case-studies/crossmatter-ai-models/001-2-2.png',
       },
       {
         label: 'Context',
         title: 'What is a Tag?',
         body: 'Tagging documents allows filtering and narrowing documents for production. DISCO AI enables continuous learning on tags for faster document discovery — called "tag predictions."\n\nLike Netflix recommendations, DISCO AI identifies similar document characteristics and surfaces related documents. Tag predictions improve with each tagging decision made — which creates an enormous untapped opportunity when those predictions stay locked inside a single matter.',
+        image: '/case-studies/crossmatter-ai-models/002-tags.png',
       },
       {
         label: 'Problem',
@@ -757,21 +1035,70 @@ export const caseStudies: CaseStudy[] = [
         label: 'Opportunity',
         title: 'Identifying Opportunities',
         body: 'Currently, learnings from past matters cannot be applied to new matters. This meant:\n\n• Users could move through reviews faster with past learnings applied\n• Shared tag models could jumpstart reviews\n• Higher accuracy would be placed on classifiers, junk, and privileged documents\n• AI tag predictions improve with each decision — but all that value was being discarded at matter close',
+        image: '/case-studies/crossmatter-ai-models/003-ai-predictions.png',
       },
       {
         label: 'Challenge',
         title: 'The Challenge',
         body: 'When AI tags are applied in the product, the system learns from those tags. The need exists to re-use learned tags and apply them to future matters — sharing learning across multiple organizations.\n\nThe legal community expresses hesitation about metadata sharing without proper permissions. The challenge is making companies feel empowered to use this workflow-improving feature while ensuring they don\'t feel they\'re leaking private information.\n\nThe solution: expose this notion to organizational admins rather than individual users — giving control to the right person, not everyone.',
+        image: '/case-studies/crossmatter-ai-models/004-ai-husky.png',
       },
       {
         label: 'Process',
         title: 'Workshop, Whiteboard & Discovery',
         body: 'Started with a workshop aligning design, development, and engineering teams. Defined users, created and prioritized user stories, and sketched initial storyboards across multiple flows.\n\nMultiple iterations revealed that "making our customer aware of what we were doing ultimately made people uncomfortable." The pivot: expose this to organizational admins rather than individual reviewers — shifting the permission model to protect privacy while enabling the capability.\n\nWorked with the AI team to communicate how organizational admins could choose which tags to make available for organization subscription. Determined that document data wouldn\'t be shared cross-matters — only predictive data would link to shared tags.',
+        layout: 'gallery',
+        images: [
+          '/case-studies/crossmatter-ai-models/005-bob-flow-1.png',
+          '/case-studies/crossmatter-ai-models/006-flow-1-1.png',
+          '/case-studies/crossmatter-ai-models/007-flow-1-2.png',
+          '/case-studies/crossmatter-ai-models/008-flow-1-3.png',
+          '/case-studies/crossmatter-ai-models/009-flow-1-4.png',
+          '/case-studies/crossmatter-ai-models/010-flow-1-5.png',
+          '/case-studies/crossmatter-ai-models/011-carol-flow-2.png',
+          '/case-studies/crossmatter-ai-models/012-flow-2-1.png',
+          '/case-studies/crossmatter-ai-models/013-flow-2-2.png',
+          '/case-studies/crossmatter-ai-models/014-flow-2-3.png',
+          '/case-studies/crossmatter-ai-models/015-flow-2-4-2.png',
+          '/case-studies/crossmatter-ai-models/016-flow-2-4-3.png',
+          '/case-studies/crossmatter-ai-models/017-flow-2-4-4.png',
+          '/case-studies/crossmatter-ai-models/018-flow-2-4-5.png',
+          '/case-studies/crossmatter-ai-models/019-flow-2-4.png',
+          '/case-studies/crossmatter-ai-models/020-flow-2-7.png',
+          '/case-studies/crossmatter-ai-models/021-flow-2-8.png',
+          '/case-studies/crossmatter-ai-models/022-flow-2-9.png',
+          '/case-studies/crossmatter-ai-models/023-flow-2-10.png',
+          '/case-studies/crossmatter-ai-models/024-carol-flow3.png',
+          '/case-studies/crossmatter-ai-models/025-notification1.png',
+          '/case-studies/crossmatter-ai-models/026-notification2.png',
+          '/case-studies/crossmatter-ai-models/027-notification3.png',
+          '/case-studies/crossmatter-ai-models/028-notification5.png',
+        ],
       },
       {
         label: 'Research',
         title: 'Research & Validation',
         body: 'Collected terabytes of data for AI tags that would be wasted at the end of each matter. Interviewed customers about their needs and found strong demand for cross-matter reuse.\n\n• Customers wanted to repurpose data on other matters\n• Tested sample AI insights that actually informed new matters\n• Built an interactive prototype presented during a Product Advisory Council meeting in Chicago\n• Various users interacted with the prototype and provided feedback, which was incorporated into the design',
+        images: [
+          '/case-studies/crossmatter-ai-models/029-screen-shot-2020-06-15-at-3-11-30-pm.png',
+          '/case-studies/crossmatter-ai-models/030-boost-ai-predictions.png',
+        ],
+      },
+      {
+        label: 'Design',
+        title: 'Mocks, test, improve',
+        body: 'After several iterations with the team, I built out a rich interactive prototype. We presented this prototype during a product advisory council meeting in Chicago. We had various users interact with the prototype and received great feedback. I built in a lot of that feedback, and we MVP\'d future enhancements that were noted during these mini demos.',
+        embedUrl: 'https://player.vimeo.com/video/357951522?badge=0&autopause=0',
+      },
+      {
+        layout: 'gallery',
+        label: 'Design',
+        title: 'Iterations',
+        body: '',
+        images: [
+          '/case-studies/crossmatter-ai-models/032-2-1.png',
+          '/case-studies/crossmatter-ai-models/033-image-asset.png',
+        ],
       },
       {
         label: 'Customer Feedback',
@@ -805,43 +1132,125 @@ export const caseStudies: CaseStudy[] = [
     year: '2019',
     role: 'Senior Product Designer',
     company: 'DISCO',
-    heroImage: 'https://images.squarespace-cdn.com/content/v1/5914b0b5ebbd1a1ee79dbf3e/1567646464408-NF0WV1O3EEKP0IUJ3FOS/topic_clustering_hero.png?format=1000w',
+    heroImage: '/case-studies/topic-clustering/000-hero.png',
     sections: [
       {
         title: 'Topic Clustering',
         body: 'Topic clustering is a powerful visual search tool that allows the user to quickly identify patterns within a data set. Rather than searching for what you know, it surfaces what you don\'t — grouping documents by conceptual similarity so reviewers can navigate by theme rather than keyword.',
-        image: 'https://images.squarespace-cdn.com/content/v1/5914b0b5ebbd1a1ee79dbf3e/1567640512325-15K2Z4Y0P7FWXSAZ5DLY/Search-Home.png',
+        image: '/case-studies/topic-clustering/001-search-home.png',
       },
       {
         label: 'Process',
         title: 'User Journey — Part 1',
         body: 'Created stories and flows to represent different use cases, and mapped out the customer journey. The initial journey mapping covered the full spectrum of reviewer workflows — from first exposure to topic clusters through investigation and document selection.',
+        layout: 'journey',
+        persona: {
+          name: 'Bob',
+          role: 'Staff attorney',
+          scenario: 'Use case: early case assessment',
+          context: '800,000 documents ingested for a contract dispute over the sale and transfer of intellectual property.',
+          goals: [
+            'Estimate the extent and cost of review',
+            'Find "hot" documents for targeted review',
+            'Spot documents that are missing',
+            'Shape the linear review strategy',
+          ],
+        },
+        journey: [
+          {
+            title: 'Orient',
+            body: 'Starts from a map of the whole matter. AI groups every document into topic clusters; hovering reveals key terms and snippets, so Bob picks the largest contract cluster to start.',
+            image: '/case-studies/topic-clustering/journey-orient-map.jpg',
+          },
+          {
+            title: 'Investigate',
+            body: 'Opens the cluster\'s terms, snippets, and metadata. He renames it to remember it, then drills into a mixed-language cluster to split German contracts from English ones.',
+            image: '/case-studies/topic-clustering/journey-investigate-panel.jpg',
+            outcomes: [
+              { kind: 'rename', label: 'Elizabeth Contracts' },
+              { kind: 'folder', label: 'German Contracts' },
+            ],
+          },
+          {
+            title: 'Organize',
+            body: 'Pulls Raymond\'s documents closer on the map, sizes clusters by search-term hits, mass-tags junk, and flags hot documents — spotting a gap in Elizabeth\'s files along the way.',
+            image: '/case-studies/topic-clustering/journey-organize-custodian.jpg',
+            outcomes: [
+              { kind: 'folder', label: 'French Privilege' },
+              { kind: 'tag', label: 'junk' },
+              { kind: 'hot', label: 'hot' },
+            ],
+          },
+          {
+            title: 'Hand off',
+            body: 'Passes the curated folders to Casey, the associate attorney, so targeted review starts focused and privileged material stays out of her searches.',
+            handoff: { from: 'Bob', to: 'Casey' },
+            outcomes: [{ kind: 'done', label: 'Ready for targeted review' }],
+          },
+        ],
+        journeyOutcome: 'Bob leaves with a feel for how many documents are responsive, a cost and time estimate for review, and a known gap to close with a custodian.',
+        sourceDoc: {
+          label: 'View the original scenario doc',
+          pages: [
+            '/case-studies/topic-clustering/002-tc4-page-01.jpg',
+            '/case-studies/topic-clustering/003-tc4-page-02.jpg',
+            '/case-studies/topic-clustering/004-tc4-page-03.jpg',
+            '/case-studies/topic-clustering/005-tc4-page-04.jpg',
+            '/case-studies/topic-clustering/006-tc4-page-05.jpg',
+            '/case-studies/topic-clustering/007-tc4-page-06.jpg',
+            '/case-studies/topic-clustering/008-tc4-page-07.jpg',
+          ],
+        },
       },
       {
         label: 'Research',
         title: 'Research',
         body: 'Moderated interviews with 6 different law firms, with 2–4 participants per session.\n\n• Conducted user interviews across 6 firms\n• Mapped current search and review workflows\n• Identified where visual pattern discovery would create the most leverage\n• Uncovered the huge impact topic clustering would make for the product',
-        image: 'https://images.squarespace-cdn.com/content/v1/5914b0b5ebbd1a1ee79dbf3e/1567639695503-DBDTXKT4DDJGX8DT8OI9/Screen+Shot+2019-09-04+at+6.27.50+PM.png',
+        image: '/case-studies/topic-clustering/015-screen-shot-2019-09-04-at-6-27-50-pm.png',
       },
       {
         label: 'Research',
         title: 'Highlight Reel',
         body: 'Created a highlight reel to share our findings with the team — distilling hours of interview footage into the key moments that would shape the design direction. Highlight cuts were presented to stakeholders to build alignment around the opportunity.',
+        embedUrl: 'https://player.vimeo.com/video/357955133?h=34146eb20d',
       },
       {
         label: 'Ideation',
         title: 'North Star Design Sprint',
         body: 'After the customer interviews we realized the huge impact topic clustering would make for our product and prioritized a North Star design sprint for this feature. We then voted on which ideas were the most amazeballs.\n\nThe sprint aligned design, product, and engineering on a shared vision — and produced the concept that would become the shipped feature.',
+        layout: 'gallery',
+        images: [
+          '/case-studies/topic-clustering/017-screen-shot-2019-09-04-at-6-48-12-pm.png',
+          '/case-studies/topic-clustering/018-screen-shot-2019-09-04-at-6-50-08-pm.png',
+          '/case-studies/topic-clustering/019-screen-shot-2019-09-04-at-6-43-46-pm.png',
+          '/case-studies/topic-clustering/020-screen-shot-2019-09-04-at-6-44-08-pm.png',
+          '/case-studies/topic-clustering/021-screen-shot-2019-09-04-at-6-44-31-pm.png',
+          '/case-studies/topic-clustering/022-screen-shot-2019-09-04-at-6-45-00-pm.png',
+          '/case-studies/topic-clustering/023-screen-shot-2019-09-04-at-6-45-14-pm.png',
+          '/case-studies/topic-clustering/024-screen-shot-2019-09-04-at-6-48-00-pm.png',
+        ],
       },
       {
         label: 'Process',
         title: 'User Journey — Part 2',
-        body: 'Revised the user journey after the design sprint reflections — incorporating what we learned about how reviewers actually want to navigate clusters, drill in, and act on patterns they discover.',
+        body: 'Revised the user journey after the design sprint reflections.',
+        layout: 'carousel',
+        images: [
+          '/case-studies/topic-clustering/025-user-journey-analytics-topic-clusters-page-1.jpg',
+          '/case-studies/topic-clustering/026-user-journey-analytics-topic-clusters-page-2.jpg',
+          '/case-studies/topic-clustering/027-user-journey-analytics-topic-clusters-page-3.jpg',
+          '/case-studies/topic-clustering/028-user-journey-analytics-topic-clusters-page-4.jpg',
+          '/case-studies/topic-clustering/029-user-journey-analytics-topic-clusters-page-5.jpg',
+          '/case-studies/topic-clustering/030-user-journey-analytics-topic-clusters-page-6.jpg',
+          '/case-studies/topic-clustering/031-user-journey-analytics-topic-clusters-page-7.jpg',
+          '/case-studies/topic-clustering/032-user-journey-analytics-topic-clusters-page-8.jpg',
+        ],
       },
       {
         label: 'Prototype',
         title: 'Prototype & Advisory Council',
         body: 'Put those ideas into motion and presented during the Product Advisory Council conference. Feedback is currently being integrated into future MVP concepts.\n\nI\'m working with the AI lab on what ad hoc, user-driven reclustering would look like — enabling reviewers to reshape the cluster map on the fly based on their evolving understanding of the case. More to come!',
+        embedUrl: 'https://player.vimeo.com/video/357956484?h=56f43223d3',
       },
     ],
   },
