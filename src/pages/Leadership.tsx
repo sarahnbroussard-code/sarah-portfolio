@@ -147,7 +147,7 @@ export default function Leadership() {
                 variants={fadeUp}
                 className="text-[11px] font-medium uppercase tracking-[0.18em] text-white/60"
               >
-                Product Design Leader
+                Product Design Lead
               </motion.p>
 
               <motion.h1

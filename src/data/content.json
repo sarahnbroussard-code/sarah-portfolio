@@ -1,7 +1,7 @@
 {
   "home": {
     "hero": {
-      "kicker": "Product Design Leader",
+      "kicker": "Product Design Lead",
       "name": "Sarah Broussard",
       "tags": "Enterprise · SaaS · AI · Design Strategy",
       "taglineLine1": "15 years shipping enterprise software.",
@@ -11,7 +11,7 @@
     "marquee": ["Atlassian", "CS DISCO", "Shiseido", "F44", "Sweatpals", "Full Story", "Nars", "IDERA", "AgileCraft"],
     "about": {
       "kicker": "About",
-      "body": "Lead Product Designer with **15+ years** driving enterprise and SaaS product strategy across AI, legal tech, beauty, and developer tools. I partner with product, engineering, and business leadership to turn ambiguous, complex problems into experiences that **drive adoption, reduce churn, and scale.** My work has contributed to two publicly traded companies and one acquisition — and I've shipped across healthcare, fintech, enterprise software, and consumer platforms."
+      "body": "Product Design Lead with **15+ years** driving enterprise and SaaS product strategy across AI, legal tech, beauty, and developer tools. I partner with product, engineering, and business leadership to turn ambiguous, complex problems into experiences that **drive adoption, reduce churn, and scale.** My work has contributed to two publicly traded companies and one acquisition — and I've shipped across healthcare, fintech, enterprise software, and consumer platforms."
     },
     "stats": {
       "kicker": "By the numbers",
@@ -29,7 +29,8 @@
       "resumeLabel": "Show Earlier Experience",
       "resumeHref": "/resume.pdf",
       "entries": [
-        { "company": "Atlassian", "role": "Senior Product Designer — Jira Align", "years": "2021 — Present", "badges": [{ "text": "NASDAQ: TEAM", "prominent": true }] },
+        { "company": "Craft.co", "role": "Senior Product Designer", "years": "2025 — 2026", "badges": [] },
+        { "company": "Atlassian", "role": "Senior Product Designer — Jira Align", "years": "2021 — 2025", "badges": [{ "text": "NASDAQ: TEAM", "prominent": true }] },
         { "company": "FullStory", "role": "Senior Product Designer", "years": "2020 — 2021", "badges": [{ "text": "$1.8B Valuation", "prominent": false }] },
         { "company": "Shiseido", "role": "Senior Product Designer", "years": "2019 — 2020", "badges": [{ "text": "Global Brand", "prominent": false }, { "text": "TYO: 4911", "prominent": false }] },
         { "company": "CS DISCO", "role": "Senior Product Designer", "years": "2016 — 2019", "badges": [{ "text": "IPO 2021", "prominent": true }, { "text": "NYSE: LAW", "prominent": true }, { "text": "$2.2B Valuation", "prominent": false }] }
