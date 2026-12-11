@@ -234,7 +234,7 @@ function StepsSection({
             transition={{ duration: 0.28, ease: 'easeOut' }}
             className="overflow-hidden"
           >
-            <div className="grid gap-6 lg:grid-cols-[5fr_8fr] lg:gap-10">
+            <div className="grid gap-6 lg:grid-cols-[5fr_8fr] lg:items-center lg:gap-10">
               <div className="grid content-start gap-3">
                 {steps.map((step, i) => (
                   <button
@@ -332,13 +332,13 @@ function StepsSection({
                   ))}
                 </div>
               ) : (
-                <div className="overflow-hidden rounded-2xl bg-white shadow-[0_20px_60px_-12px_rgba(0,0,0,0.12)]">
+                <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-[0_20px_60px_-12px_rgba(0,0,0,0.12)]">
                   {steps[active].image ? (
                     <button
                       onClick={() => setLightbox({ src: steps[active].image!, alt: steps[active].title })}
-                      className="group block w-full"
+                      className="group block w-full cursor-zoom-in"
                     >
-                      <img src={steps[active].image} alt={steps[active].title} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.01]" />
+                      <img src={steps[active].image} alt={steps[active].title} className="block h-auto w-full transition-transform duration-500 group-hover:scale-[1.01]" />
                     </button>
                   ) : !steps[active].embedUrl ? (
                     <PlaceholderImage label={steps[active].title} />
@@ -858,13 +858,13 @@ export default function JiraAlignCaseStudy() {
                           whileInView={{ opacity: 1, y: 0 }}
                           viewport={{ once: true, margin: '-8% 0px' }}
                           transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-                          className="mt-4 grid gap-4 sm:grid-cols-2"
+                          className="mt-4 grid items-center gap-4 sm:grid-cols-2"
                         >
-                          <div className="overflow-hidden rounded-2xl shadow-[0_20px_60px_-12px_rgba(0,0,0,0.14)]">
-                            <img src={s.image} alt={s.title} className="w-full object-cover" />
+                          <div className="overflow-hidden rounded-2xl border border-zinc-200 shadow-[0_20px_60px_-12px_rgba(0,0,0,0.14)]">
+                            <img src={s.image} alt={s.title} className="block h-auto w-full" />
                           </div>
-                          <div className="overflow-hidden rounded-2xl shadow-[0_20px_60px_-12px_rgba(0,0,0,0.14)]">
-                            <img src={s.secondImage} alt={s.title} className="w-full object-cover" />
+                          <div className="overflow-hidden rounded-2xl border border-zinc-200 shadow-[0_20px_60px_-12px_rgba(0,0,0,0.14)]">
+                            <img src={s.secondImage} alt={s.title} className="block h-auto w-full" />
                           </div>
                         </motion.div>
                       )}
