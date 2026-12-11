@@ -158,15 +158,32 @@ function Lightbox({ src, alt, onClose }: { src: string; alt: string; onClose: ()
           <path d="M6 18L18 6M6 6l12 12" strokeWidth={1.8} strokeLinecap="round" />
         </svg>
       </button>
-      <motion.img
-        initial={{ scale: 0.96 }}
-        animate={{ scale: 1 }}
-        transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-        src={src}
-        alt={alt}
-        onClick={e => e.stopPropagation()}
-        className="max-h-[92vh] max-w-[96vw] rounded-lg object-contain shadow-[0_30px_80px_-20px_rgba(0,0,0,0.5)]"
-      />
+      {/\.(mp4|mov|webm)$/i.test(src) ? (
+        <motion.video
+          initial={{ scale: 0.96 }}
+          animate={{ scale: 1 }}
+          transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+          src={src}
+          aria-label={alt}
+          autoPlay
+          loop
+          muted
+          playsInline
+          controls
+          onClick={e => e.stopPropagation()}
+          className="max-h-[92vh] max-w-[96vw] rounded-lg bg-black object-contain shadow-[0_30px_80px_-20px_rgba(0,0,0,0.5)]"
+        />
+      ) : (
+        <motion.img
+          initial={{ scale: 0.96 }}
+          animate={{ scale: 1 }}
+          transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+          src={src}
+          alt={alt}
+          onClick={e => e.stopPropagation()}
+          className="max-h-[92vh] max-w-[96vw] rounded-lg object-contain shadow-[0_30px_80px_-20px_rgba(0,0,0,0.5)]"
+        />
+      )}
     </motion.div>
   )
 }
@@ -542,8 +559,12 @@ function FeatureGrid({
   body?: string
   cards: { icon?: string; title: string; body: string; image?: string; video?: string }[]
 }) {
+  const [expanded, setExpanded] = useState<{ src: string; alt: string } | null>(null)
   return (
     <div className="grid gap-10">
+      <AnimatePresence>
+        {expanded && <Lightbox src={expanded.src} alt={expanded.alt} onClose={() => setExpanded(null)} />}
+      </AnimatePresence>
       <div className="grid gap-4">
         {label && (
           <p className="text-[10px] font-medium uppercase tracking-[0.28em] text-zinc-500" style={{ fontFamily: "'Jost', 'Inter', sans-serif" }}>
@@ -566,15 +587,22 @@ function FeatureGrid({
             transition={{ duration: 0.6, delay: i * 0.07, ease: [0.16, 1, 0.3, 1] }}
             className="overflow-hidden rounded-2xl border border-zinc-200 bg-white"
           >
-            {card.video && (
-              <div className="overflow-hidden border-b border-zinc-100">
-                <video src={card.video} autoPlay loop muted playsInline className="w-full" style={{ display: 'block' }} />
-              </div>
-            )}
-            {card.image && !card.video && (
-              <div className="overflow-hidden border-b border-zinc-100">
-                <img src={card.image} alt={card.title} className="w-full object-cover" />
-              </div>
+            {(card.video || card.image) && (
+              <button
+                type="button"
+                onClick={() => setExpanded({ src: (card.video || card.image)!, alt: card.title })}
+                aria-label={`Expand ${card.title}`}
+                className="group relative block w-full cursor-zoom-in overflow-hidden border-b border-zinc-100 text-left"
+              >
+                {card.video ? (
+                  <video src={card.video} autoPlay loop muted playsInline className="w-full transition duration-500 group-hover:scale-[1.02]" style={{ display: 'block' }} />
+                ) : (
+                  <img src={card.image} alt={card.title} className="w-full object-cover transition duration-500 group-hover:scale-[1.02]" />
+                )}
+                <span className="pointer-events-none absolute bottom-3 right-3 rounded-full bg-zinc-900/75 px-3 py-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-white opacity-0 transition group-hover:opacity-100">
+                  Click to expand
+                </span>
+              </button>
             )}
             <div className="grid gap-3 p-7">
               {card.icon && <span className="text-[28px] leading-none">{card.icon}</span>}
