@@ -110,7 +110,7 @@ export const caseStudies: CaseStudy[] = [
     title: 'Atlassian Jira Align',
     subtitle: 'Enterprise · SaaS · E2E design',
     tags: ['Enterprise', 'SaaS', 'Strategy'],
-    year: '2021 – Present',
+    year: '2021 – 2025',
     role: 'Senior Product Designer',
     company: 'Atlassian',
     heroImage: '/case-studies/atlassian-jira-align/001-jiral-align-hero.png',
@@ -125,7 +125,7 @@ export const caseStudies: CaseStudy[] = [
         body: 'Two connected workstreams delivered one shared goal: make Enterprise Insights easy to access, and make its value undeniable.',
         stats: [
           { value: '75%', label: 'reduction in Enterprise Insights support tickets' },
-          { value: '20% YoY', label: 'churn reduction — from 31% down to 17%' },
+          { value: '45%', label: 'YoY churn reduction — from 31% down to 17%' },
           { value: '30%', label: 'faster time-to-value for new customers' },
           { value: '12%', label: 'lower churn rate for EI-enabled customers' },
         ],
@@ -142,7 +142,7 @@ export const caseStudies: CaseStudy[] = [
       },
       {
         label: 'Goal',
-        title: 'What is the GOAL',
+        title: 'The Goal',
         body: "Jira Align's FY25 product strategy is to mitigate churn. The Jira Align reporting feature was not meeting the needs of our customers. It takes too much time for customers to begin using Enterprise Insights (EI). Knowing EI is a powerful retention driver, we need to do two things to increase adoption:\n\n🚀 **Increase adoption:** the number of active customers who have EI (EI users had ~12% lower churn).\n\n📉 **Reduce Support Load:** Help customers onboard and use EI successfully.\n\n⭐ **Deliver on Atlassian's vision** of unified analytics across its product suite.",
       },
       {
@@ -228,6 +228,40 @@ export const caseStudies: CaseStudy[] = [
         title: 'Learnings from users',
         body: 'I led discovery sessions with customers and internal stakeholders to align on the broader problem and uncover where the existing experience met expectations versus where it created friction. These conversations gave us direct visibility into day-to-day user behavior, helping us ground product decisions in real-world workflows rather than assumptions.\n\n**User types interviewed:** Jira Align Administrator · Jira Align Support Engineer · Reporting Analyst\n\n**Customer companies:** Expedia · GM · Ford · ASML',
         image: '/UserChallenges.png',
+      },
+      {
+        label: 'Exploration',
+        title: 'Options we explored',
+        body: "Connecting Enterprise Insights to Atlassian Analytics cut across security, identity and infrastructure owned by several teams. With PM, engineering and SRE, I mapped every connection scenario (is the customer's Jira Align site already linked to an Atlassian organization? does a connection already exist?) and designed the right UI state for each one. We weighed three approaches against adoption impact, security risk and effort.",
+        featureLayout: 'cards',
+        features: [
+          {
+            emoji: '🔒',
+            title: 'A. Full automation — ruled out',
+            body: 'Admins create the Atlassian Analytics connection in one click. The best experience on paper, but security review flagged it: credentials would have passed through an internal proxy outside production monitoring, and the platform connectivity it relied on was not on the roadmap.',
+          },
+          {
+            emoji: '⚙️',
+            title: 'B. On by default — ruled out',
+            body: 'Provision the connection automatically whenever Enterprise Insights is set up. The least engineering effort, but it raised customer-consent questions about sharing data across products and still left existing customers dependent on support.',
+          },
+          {
+            emoji: '✅',
+            title: 'C. Admin-controlled hybrid — chosen',
+            body: "Use the existing link between each Jira Align site and its Atlassian organization as the source of truth. Where that link exists, admins turn Atlassian Analytics on or off themselves, with connection status and an audit log. Where it doesn't, the UI tells them exactly what to request from support.",
+          },
+        ],
+      },
+      {
+        label: 'Decision',
+        title: 'Why the hybrid won',
+        body: "Option C took support out of the most common path right away, passed security review, and didn't wait on platform work owned by other teams. Because the design is built around a simple on/off control with a visible connection status, it can grow into full self-service later without a redesign. In the wizard, admins also choose their path up front: Atlassian Analytics or their existing BI tool (Tableau, Power BI), so neither group sees steps that don't apply to them.",
+      },
+      {
+        label: 'System',
+        title: 'How the pieces fit together',
+        body: 'Enterprise Insights exposes a customer\'s Jira Align data as a reporting data source. The new self-service admin layer wraps the controls that used to live in an 11-step support runbook and gives admins two paths to their data: their own BI tools over a secured connection, or Atlassian Analytics dashboards with no extra infrastructure.',
+        image: '/case-studies/atlassian-jira-align/ei-system-diagram.svg',
       },
       {
         label: 'Solution',

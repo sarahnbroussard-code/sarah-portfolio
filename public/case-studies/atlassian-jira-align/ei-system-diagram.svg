@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 920" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#52525b"/>
+    </marker>
+  </defs>
+  <rect width="1600" height="920" fill="#fafafa"/>
+
+  <!-- Column labels -->
+  <g font-size="15" font-weight="600" letter-spacing="3" fill="#71717a">
+    <text x="60" y="70">DATA</text>
+    <text x="520" y="70">SELF-SERVICE ADMIN (NEW)</text>
+    <text x="1130" y="70">WHERE CUSTOMERS SEE INSIGHTS</text>
+  </g>
+
+  <!-- Data column -->
+  <rect x="60" y="110" width="360" height="130" rx="18" fill="#ffffff" stroke="#d4d4d8" stroke-width="2"/>
+  <text x="90" y="165" font-size="26" font-weight="700" fill="#18181b">Jira Align</text>
+  <text x="90" y="200" font-size="18" fill="#52525b">Customer's portfolio, program</text>
+  <text x="90" y="224" font-size="18" fill="#52525b">and team planning data</text>
+
+  <line x1="240" y1="240" x2="240" y2="318" stroke="#52525b" stroke-width="2.5" marker-end="url(#arr)"/>
+
+  <rect x="60" y="325" width="360" height="150" rx="18" fill="#18181b"/>
+  <text x="90" y="380" font-size="26" font-weight="700" fill="#ffffff">Enterprise Insights</text>
+  <text x="90" y="415" font-size="18" fill="#d4d4d8">Reporting data source</text>
+  <text x="90" y="440" font-size="18" fill="#d4d4d8">built from Jira Align data</text>
+
+  <!-- Admin panel -->
+  <rect x="520" y="110" width="520" height="560" rx="22" fill="#ffffff" stroke="#18181b" stroke-width="2.5"/>
+  <text x="550" y="158" font-size="22" font-weight="700" fill="#18181b">Jira Align super admin</text>
+  <text x="550" y="186" font-size="17" fill="#52525b">Admin › Setup › Enterprise Insights</text>
+
+  <g font-size="19" fill="#18181b">
+    <rect x="550" y="215" width="460" height="64" rx="12" fill="#f4f4f5"/>
+    <text x="574" y="246" font-weight="700">1  Guided setup wizard</text>
+    <text x="574" y="268" font-size="15" fill="#52525b">Pick a path: Atlassian Analytics or your own BI tool</text>
+
+    <rect x="550" y="293" width="460" height="64" rx="12" fill="#f4f4f5"/>
+    <text x="574" y="324" font-weight="700">2  Firewall rules</text>
+    <text x="574" y="346" font-size="15" fill="#52525b">Allowlist the customer's network IP ranges</text>
+
+    <rect x="550" y="371" width="460" height="64" rx="12" fill="#f4f4f5"/>
+    <text x="574" y="402" font-weight="700">3  User accounts</text>
+    <text x="574" y="424" font-size="15" fill="#52525b">Microsoft Entra sign-in for report builders</text>
+
+    <rect x="550" y="449" width="460" height="64" rx="12" fill="#f4f4f5"/>
+    <text x="574" y="480" font-weight="700">4  Atlassian Analytics access</text>
+    <text x="574" y="502" font-size="15" fill="#52525b">On/off toggle + live connection status</text>
+
+    <rect x="550" y="527" width="460" height="64" rx="12" fill="#f4f4f5"/>
+    <text x="574" y="558" font-weight="700">5  Audit log</text>
+    <text x="574" y="580" font-size="15" fill="#52525b">Who changed what, and when, for compliance</text>
+  </g>
+  <text x="550" y="640" font-size="16" font-style="italic" fill="#71717a">Replaces an 11-step manual support runbook</text>
+
+  <!-- EI to admin -->
+  <line x1="420" y1="400" x2="512" y2="400" stroke="#52525b" stroke-width="2.5" marker-end="url(#arr)"/>
+
+  <!-- Path 1 -->
+  <rect x="1130" y="150" width="410" height="200" rx="18" fill="#ffffff" stroke="#d4d4d8" stroke-width="2"/>
+  <text x="1160" y="190" font-size="14" font-weight="600" letter-spacing="2" fill="#71717a">PATH 1</text>
+  <text x="1160" y="225" font-size="24" font-weight="700" fill="#18181b">Customer's BI tools</text>
+  <text x="1160" y="258" font-size="18" fill="#52525b">Tableau, Power BI</text>
+  <text x="1160" y="296" font-size="16" fill="#52525b">Needs: firewall rules (2)</text>
+  <text x="1160" y="320" font-size="16" fill="#52525b">+ Entra user accounts (3)</text>
+
+  <!-- Path 2 -->
+  <rect x="1130" y="420" width="410" height="250" rx="18" fill="#ffffff" stroke="#18181b" stroke-width="2.5"/>
+  <text x="1160" y="460" font-size="14" font-weight="600" letter-spacing="2" fill="#71717a">PATH 2</text>
+  <text x="1160" y="495" font-size="24" font-weight="700" fill="#18181b">Atlassian Analytics</text>
+  <text x="1160" y="528" font-size="18" fill="#52525b">5 starter dashboard templates</text>
+  <text x="1160" y="566" font-size="16" fill="#52525b">Needs: Jira Align site linked to</text>
+  <text x="1160" y="590" font-size="16" fill="#52525b">its Atlassian organization,</text>
+  <text x="1160" y="614" font-size="16" fill="#52525b">then the access toggle (4)</text>
+  <text x="1160" y="648" font-size="16" fill="#52525b">No customer infrastructure</text>
+
+  <!-- arrows admin to paths -->
+  <path d="M1040,325 C1085,325 1085,250 1122,250" fill="none" stroke="#52525b" stroke-width="2.5" marker-end="url(#arr)"/>
+  <path d="M1040,481 C1085,481 1085,545 1122,545" fill="none" stroke="#52525b" stroke-width="2.5" marker-end="url(#arr)"/>
+
+  <!-- fallback -->
+  <rect x="520" y="730" width="1020" height="130" rx="18" fill="none" stroke="#a1a1aa" stroke-width="2" stroke-dasharray="8 8"/>
+  <text x="550" y="775" font-size="14" font-weight="600" letter-spacing="2" fill="#71717a">EDGE CASE, DESIGNED IN</text>
+  <text x="550" y="810" font-size="19" fill="#18181b">No site-to-organization link yet? The toggle stays disabled and the UI tells the admin</text>
+  <text x="550" y="836" font-size="19" fill="#18181b">exactly what to request from support, instead of failing silently.</text>
+  <line x1="780" y1="672" x2="780" y2="722" stroke="#a1a1aa" stroke-width="2" stroke-dasharray="6 6" marker-end="url(#arr)"/>
+</svg>

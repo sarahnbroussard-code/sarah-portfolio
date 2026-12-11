@@ -615,7 +615,7 @@ function SplitSection({
       <h2 className="text-[clamp(28px,3.5vw,48px)] font-bold tracking-tight text-zinc-900" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>
         {title}
       </h2>
-      {body && <p className="text-[18px] leading-[1.75] text-zinc-600">{body}</p>}
+      {body && <BodyText text={body} />}
       {bulletSections && bulletSections.length > 0 && (
         <div className="mt-2 grid gap-6">
           {bulletSections.map((s, i) => (
