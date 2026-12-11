@@ -14,17 +14,22 @@
   </g>
 
   <!-- Data column -->
-  <rect x="60" y="110" width="360" height="130" rx="18" fill="#ffffff" stroke="#d4d4d8" stroke-width="2"/>
-  <text x="90" y="165" font-size="26" font-weight="700" fill="#18181b">Jira Align</text>
-  <text x="90" y="200" font-size="18" fill="#52525b">Customer's portfolio, program</text>
-  <text x="90" y="224" font-size="18" fill="#52525b">and team planning data</text>
+  <rect x="60" y="150" width="360" height="200" rx="18" fill="#ffffff" stroke="#d4d4d8" stroke-width="2"/>
+  <text x="90" y="190" font-size="14" font-weight="600" letter-spacing="2" fill="#71717a">SOURCE</text>
+  <text x="90" y="225" font-size="24" font-weight="700" fill="#18181b">Jira Align</text>
+  <text x="90" y="258" font-size="18" fill="#52525b">Customer's planning data</text>
+  <text x="90" y="296" font-size="16" fill="#52525b">Portfolio, program and</text>
+  <text x="90" y="320" font-size="16" fill="#52525b">team-level work</text>
 
-  <line x1="240" y1="240" x2="240" y2="318" stroke="#52525b" stroke-width="2.5" marker-end="url(#arr)"/>
+  <line x1="240" y1="350" x2="240" y2="412" stroke="#52525b" stroke-width="2.5" marker-end="url(#arr)"/>
 
-  <rect x="60" y="325" width="360" height="150" rx="18" fill="#18181b"/>
-  <text x="90" y="380" font-size="26" font-weight="700" fill="#ffffff">Enterprise Insights</text>
-  <text x="90" y="415" font-size="18" fill="#d4d4d8">Reporting data source</text>
-  <text x="90" y="440" font-size="18" fill="#d4d4d8">built from Jira Align data</text>
+  <rect x="60" y="420" width="360" height="250" rx="18" fill="#ffffff" stroke="#d4d4d8" stroke-width="2"/>
+  <text x="90" y="460" font-size="14" font-weight="600" letter-spacing="2" fill="#71717a">DATA SOURCE</text>
+  <text x="90" y="495" font-size="24" font-weight="700" fill="#18181b">Enterprise Insights</text>
+  <text x="90" y="528" font-size="18" fill="#52525b">Reporting data source</text>
+  <text x="90" y="566" font-size="16" fill="#52525b">Built from Jira Align data</text>
+  <text x="90" y="590" font-size="16" fill="#52525b">and exposed to customers'</text>
+  <text x="90" y="614" font-size="16" fill="#52525b">reporting tools</text>
 
   <!-- Admin panel -->
   <rect x="520" y="110" width="520" height="560" rx="22" fill="#ffffff" stroke="#18181b" stroke-width="2.5"/>
@@ -55,7 +60,7 @@
   <text x="550" y="640" font-size="16" font-style="italic" fill="#71717a">Replaces an 11-step manual support runbook</text>
 
   <!-- EI to admin -->
-  <line x1="420" y1="400" x2="512" y2="400" stroke="#52525b" stroke-width="2.5" marker-end="url(#arr)"/>
+  <line x1="420" y1="545" x2="512" y2="545" stroke="#52525b" stroke-width="2.5" marker-end="url(#arr)"/>
 
   <!-- Path 1 -->
   <rect x="1130" y="150" width="410" height="200" rx="18" fill="#ffffff" stroke="#d4d4d8" stroke-width="2"/>
@@ -66,14 +71,14 @@
   <text x="1160" y="320" font-size="16" fill="#52525b">+ Entra user accounts (3)</text>
 
   <!-- Path 2 -->
-  <rect x="1130" y="420" width="410" height="250" rx="18" fill="#ffffff" stroke="#18181b" stroke-width="2.5"/>
+  <rect x="1130" y="420" width="410" height="250" rx="18" fill="#ffffff" stroke="#d4d4d8" stroke-width="2"/>
   <text x="1160" y="460" font-size="14" font-weight="600" letter-spacing="2" fill="#71717a">PATH 2</text>
   <text x="1160" y="495" font-size="24" font-weight="700" fill="#18181b">Atlassian Analytics</text>
   <text x="1160" y="528" font-size="18" fill="#52525b">5 starter dashboard templates</text>
   <text x="1160" y="566" font-size="16" fill="#52525b">Needs: Jira Align site linked to</text>
   <text x="1160" y="590" font-size="16" fill="#52525b">its Atlassian organization,</text>
   <text x="1160" y="614" font-size="16" fill="#52525b">then the access toggle (4)</text>
-  <text x="1160" y="648" font-size="16" fill="#52525b">No customer infrastructure</text>
+  <text x="1160" y="638" font-size="16" fill="#52525b">No customer infrastructure</text>
 
   <!-- arrows admin to paths -->
   <path d="M1040,325 C1085,325 1085,250 1122,250" fill="none" stroke="#52525b" stroke-width="2.5" marker-end="url(#arr)"/>
