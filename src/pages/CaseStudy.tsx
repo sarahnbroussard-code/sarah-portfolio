@@ -1585,6 +1585,18 @@ export default function CaseStudy() {
                       </motion.div>
                     )}
 
+                    {s.video && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 28 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, margin: '-8% 0px' }}
+                        transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+                        className="mx-auto mt-4 w-full max-w-[380px] overflow-hidden rounded-[28px] border border-zinc-200 bg-white shadow-[0_20px_60px_-20px_rgba(0,0,0,0.18)]"
+                      >
+                        <video src={s.video} autoPlay loop muted playsInline controls aria-label={s.title} className="block h-auto w-full" />
+                      </motion.div>
+                    )}
+
                     {s.embedUrl && (
                       s.embedUrl.includes('figma.com') || s.embedUrl.includes('vimeo.com') || s.embedUrl.includes('player.vimeo.com') ? (
                         <motion.div

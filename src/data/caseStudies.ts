@@ -9,6 +9,7 @@ export type CaseStudySection = {
   embedAspect?: string   // video width/height, e.g. '16/9' (default) or '240/344' for portrait
   images?: string[]
   gifs?: string[]
+  video?: string   // section-level video; portrait videos render centered
   features?: { title: string; body?: string; video?: string; emoji?: string }[]
   featureLayout?: 'accordion' | 'cards'   // defaults to 'accordion'
   steps?: { title: string; body: string; image?: string; images?: string[]; embedUrl?: string; screenshot?: string }[]
@@ -642,9 +643,7 @@ export const caseStudies: CaseStudy[] = [
         label: 'Process',
         title: 'Prototype of Northstar',
         body: 'Interactive prototype built to test the north star concept with real users — validating whether VTO could deliver the personalization and social experience the brand wanted.',
-        gifs: ['/VTO_1.gif', '/VTO_2.gif'],
-        embedUrl: 'https://player.vimeo.com/video/421272357?badge=0&autopause=0',
-        embedAspect: '240/344',
+        video: '/videos/nars-vto-prototype.mp4',
       },
     ],
   },
