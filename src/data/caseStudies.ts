@@ -262,7 +262,7 @@ export const caseStudies: CaseStudy[] = [
         label: 'System',
         title: 'How the pieces fit together',
         body: 'Enterprise Insights exposes a customer\'s Jira Align data as a reporting data source. The new self-service admin layer wraps the controls that used to live in an 11-step support runbook and gives admins two paths to their data: their own BI tools over a secured connection, or Atlassian Analytics dashboards with no extra infrastructure.',
-        image: '/case-studies/atlassian-jira-align/ei-system-diagram.svg',
+        image: '/case-studies/atlassian-jira-align/ei-system-design.png',
       },
       {
         label: 'Solution',
